@@ -10,4 +10,9 @@ overrides:
   tinypool: '>=2.1.2'
   # Express 4.22.x arrastra body-parser/qs vulnerables; forzar parches mínimos.
   body-parser: '1.20.9'
-  qs: '>=6.16.1'
+  qs: '^6.16.1'
+  # vitest 3.2.x / jsdom / coverage-v8 arrastran copias transitivas vulnerables
+  # que entran a trivy-fs y a las imágenes Docker dev/web; fijar en su línea mayor.
+  vite: '^6.4.6'
+  ws: '^8.23.0'
+  cross-spawn: '^7.1.1'
