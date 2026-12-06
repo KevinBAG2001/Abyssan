@@ -784,11 +784,11 @@ const GrafoVirtualizado = memo(function GrafoVirtualizado({
 
 function claseSuperficieFila(isSelected: boolean, isCompareB: boolean, marcas: MarcasCommit): string {
   if (isSelected) {
-    return 'bg-primary-container/10 border-l-2 border-l-primary text-on-surface glow-biolume-sm motion-reduce:shadow-none';
+    return 'bg-primary-fixed/12 border-l-2 border-l-primary-fixed text-on-surface glow-primary-sm motion-reduce:shadow-none';
   }
   if (marcas.preview) return 'bg-magma/5 border-l-2 border-l-magma text-on-surface';
   if (isCompareB) return 'bg-secondary/10 border-l-2 border-l-secondary text-on-surface';
-  if (marcas.head) return 'bg-ion/5 border-l-2 border-l-ion/40 text-on-surface';
+  if (marcas.head) return 'bg-ion/8 border-l-2 border-l-ion/60 text-on-surface';
   if (marcas.base) return 'bg-gold/5 border-l-2 border-l-gold text-on-surface';
   return 'hover:bg-surface-container-high/40 text-on-surface-variant';
 }
@@ -842,7 +842,7 @@ function InsigniasFila({
 
 function claseAnillo(marcas: MarcasCommit, isCompareB: boolean): string {
   if (marcas.preview) return 'ring-2 ring-magma';
-  if (marcas.head) return 'glow-biolume-sm ring-2 ring-ion/40 motion-reduce:shadow-none motion-reduce:ring-0';
+  if (marcas.head) return 'glow-primary-sm ring-2 ring-ion/60 motion-reduce:shadow-none motion-reduce:ring-0';
   if (marcas.base) return 'ring-2 ring-gold';
   if (marcas.recuperacion) return 'ring-2 ring-ember';
   if (isCompareB) return 'ring-2 ring-secondary/70';

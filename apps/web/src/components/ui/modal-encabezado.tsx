@@ -8,11 +8,11 @@ type ModalEncabezadoProps = {
   titulo: string;
   subtitulo?: string;
   icono?: ReactNode;
-  onCerrar: () => void;
+  onCerrar?: () => void;
   className?: string;
 };
 
-/** Encabezado estándar de modales Stitch — título, icono opcional y cierre. */
+/** Encabezado estándar de modales — título, icono opcional y cierre opcional. */
 export function ModalEncabezado({
   id,
   titulo,
@@ -24,13 +24,13 @@ export function ModalEncabezado({
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 px-4 py-3 border-b border-outline-variant bg-surface-container-high/50 shrink-0',
+        'flex items-start justify-between gap-3 px-4 py-3 border-b border-outline-variant bg-surface-container-high/55 shrink-0',
         className
       )}
     >
       <div className="flex items-start gap-2.5 min-w-0 flex-1">
         {icono && (
-          <div className="w-8 h-8 rounded-lg bg-primary-container/15 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-primary-fixed/15 border border-primary-fixed/30 flex items-center justify-center shrink-0">
             {icono}
           </div>
         )}
@@ -43,15 +43,17 @@ export function ModalEncabezado({
             {titulo}
           </h2>
           {subtitulo && (
-            <p className="text-label-md text-on-surface-variant/80 mt-0.5 wrap-anywhere">
+            <p className="text-label-md text-on-surface-variant/85 mt-0.5 wrap-anywhere">
               {subtitulo}
             </p>
           )}
         </div>
       </div>
-      <button type="button" onClick={onCerrar} className={cn(ui.btnIcono, 'shrink-0')} aria-label="Cerrar">
-        <X className="w-4 h-4" />
-      </button>
+      {onCerrar && (
+        <button type="button" onClick={onCerrar} className={cn(ui.btnIcono, 'shrink-0')} aria-label="Cerrar">
+          <X className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 }
