@@ -33,7 +33,7 @@ export const ModalErrorConexion: React.FC<ModalErrorConexionProps> = ({
           {esErrorRedGenerico ? (
             <>
               No se pudo conectar con el servidor de Abyssan en{' '}
-              <span className="font-mono text-secondary break-all">{apiUrl}</span>. Verifica que el
+              <span className="font-mono text-secondary break-words">{apiUrl}</span>. Verifica que el
               API esté corriendo (<code className="font-mono text-on-surface">pnpm dev:server</code>
               ) y que <code className="font-mono text-on-surface">PROJECTS_ROOT</code> esté definido
               en <code className="font-mono text-on-surface">.env</code>.
