@@ -142,10 +142,13 @@ export const App: React.FC = () => {
       <CapasEstadoApp
         toast={git.toast}
         requiereToken={sesion.requiereToken}
+        errorConexion={sesion.errorConexion}
+        apiUrl={sesion.apiUrl}
         sesionLista={sesion.lista}
         sesionCargando={sesion.cargando}
         sesionError={sesion.error}
         onAbrirSesion={sesion.abrir}
+        onReintentarConexion={sesion.reintentar}
         explicacion={shell.explicacionActiva}
         onCerrarExplicacion={shell.descartarExplicacion}
         timelineAbierta={shell.modales.timelineAbierta}
