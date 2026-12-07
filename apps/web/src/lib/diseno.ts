@@ -1,13 +1,13 @@
 import { cn } from './utils';
 
 /**
- * Clases reutilizables del kit visual Stitch / Abyssan Instrument.
+ * Clases reutilizables del sistema visual oscuro «Batman dark» (Abyssan).
  *
  * Guía rápida de botones:
- * - `btnPrimario`   → CTA principal (Push, Confirmar commit, Guardar) — Biolume
- * - `btnSecundario` → Acciones secundarias (Fetch, Pull, Comparar)
- * - `btnGhost`      → Acciones terciarias con borde Pulse
- * - `btnDestructivo`→ Reset hard, abortar merge, descartar — Magma
+ * - `btnPrimario`   → CTA principal (Push, Confirmar commit, Guardar, Abrir sesión) — Rojo principal
+ * - `btnSecundario` → Acciones secundarias (Fetch, Pull, Comparar) — Superficie elevada + acento azul
+ * - `btnGhost`      → Acciones de apoyo con borde azul (#2B59C3)
+ * - `btnDestructivo`→ Reset hard, abortar merge, descartar — Rojo destructivo contorneado
  * - `btnIcono`      → Toolbar del header (consola, deshacer, refresh)
  *
  * Superficies: `panel` / `panelInset` para bloques con borde.
@@ -21,24 +21,24 @@ export const ui = {
   hairline: 'bg-outline-variant',
   labelCaps: 'text-label-caps text-on-surface-variant uppercase tracking-widest',
   input:
-    'w-full bg-surface-container-lowest border border-outline-variant focus:border-primary px-3 py-1.5 text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/50 rounded focus-visible:ring-1 focus-visible:ring-primary/40',
+    'w-full bg-surface-container-lowest border border-outline-variant focus:border-primary-fixed px-3 py-1.5 text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/55 rounded focus-visible:ring-1 focus-visible:ring-primary-fixed/50 disabled:opacity-45 disabled:cursor-not-allowed',
   inputUnderline:
-    'w-full bg-surface-container-lowest border-b border-outline-variant focus:border-primary px-2 py-1.5 text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/50 focus-visible:ring-1 focus-visible:ring-primary/40',
+    'w-full bg-surface-container-lowest border-b border-outline-variant focus:border-primary-fixed px-2 py-1.5 text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/55 focus-visible:ring-1 focus-visible:ring-primary-fixed/50 disabled:opacity-45 disabled:cursor-not-allowed',
   btnPrimario:
-    'inline-flex items-center justify-center gap-1.5 px-4 py-1.5 bg-primary-container text-on-primary-container font-label-md text-label-md rounded hover:brightness-110 transition-all glow-biolume-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+    'inline-flex items-center justify-center gap-1.5 px-4 py-1.5 bg-primary-container hover:bg-primary-fixed active:brightness-95 text-on-primary-container border border-primary-fixed/80 font-medium text-label-md rounded transition-all glow-primary-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fixed focus-visible:ring-offset-1 focus-visible:ring-offset-background',
   btnSecundario:
-    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md rounded border border-outline-variant transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40',
+    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-surface-container-high hover:bg-surface-container-highest hover:border-secondary-container/70 text-on-surface font-medium text-label-md rounded border border-outline-variant transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary',
   btnGhost:
-    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-transparent border border-secondary text-secondary hover:bg-secondary/10 font-label-md text-label-md rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40',
+    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-transparent border border-secondary-container text-secondary hover:bg-secondary-container/20 hover:border-secondary font-medium text-label-md rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary',
   btnDestructivo:
-    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-error/10 border border-error text-error hover:bg-error/20 font-label-md text-label-md rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/40',
+    'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-error-container/55 border border-error/70 text-error hover:bg-error-container/85 font-medium text-label-md rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/70',
   btnIcono:
-    'p-1.5 bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface rounded border border-outline-variant transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+    'p-1.5 bg-surface-container-high hover:bg-surface-container-highest hover:border-outline text-on-surface-variant hover:text-on-surface rounded border border-outline-variant transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fixed',
   modal:
     'w-full max-w-lg rounded-lg border border-outline-variant bg-surface-container-low shadow-2xl overflow-hidden',
-  modalOverlay: 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-void/60 backdrop-blur-sm',
+  modalOverlay: 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-void/75 backdrop-blur-sm',
   ramaActiva:
-    'bg-surface-container-high text-primary border-l-2 border-primary font-semibold',
+    'bg-surface-container-high text-on-surface border-l-2 border-primary-fixed font-semibold',
   chipRama:
     'inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container-high rounded text-code-sm text-on-surface border border-outline-variant',
   hoverBorde:

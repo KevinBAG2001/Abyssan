@@ -128,7 +128,7 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
       <div className="hidden h-5 w-px shrink-0 bg-outline-variant md:block" />
 
       <button onClick={onOpenCompareModal} className={cn(ui.btnSecundario, 'hidden shrink-0 md:inline-flex')} title="Comparar ramas y merge">
-        <GitCompare className="w-3.5 h-3.5 text-tertiary-fixed-dim" />
+        <GitCompare className="w-3.5 h-3.5 text-secondary" />
         <span className="hidden 2xl:inline">Comparar</span>
       </button>
 
@@ -164,7 +164,7 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
       </button>
 
       <button onClick={onOpenTimeline} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Timeline de operaciones" aria-label="Timeline de operaciones">
-        <History className="w-3.5 h-3.5 text-tertiary-fixed-dim" />
+        <History className="w-3.5 h-3.5 text-secondary" />
       </button>
 
       <button
@@ -174,7 +174,7 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
         title={puedeDeshacer ? 'Deshacer última operación' : motivoDeshacer || 'Nada que deshacer'}
         aria-label="Deshacer última operación"
       >
-        <Undo2 className="w-3.5 h-3.5 text-tertiary-fixed-dim" />
+        <Undo2 className="w-3.5 h-3.5 text-on-surface-variant" />
       </button>
 
       <button onClick={onToggleConsole} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Consola de comandos git" aria-label="Consola de comandos git">

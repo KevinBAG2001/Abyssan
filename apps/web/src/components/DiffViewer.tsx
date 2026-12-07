@@ -181,16 +181,16 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
                 className={cn(
                   'text-code-sm px-1.5 py-0.5 rounded font-semibold uppercase shrink-0',
                   isStaged
-                    ? 'bg-primary-container/20 text-primary border border-primary/30'
-                    : 'bg-ember/20 text-ember border border-ember/30'
+                    ? 'bg-secondary-deep/50 text-secondary border border-secondary/40'
+                    : 'bg-ember/15 text-ember border border-ember/40'
                 )}
               >
-                {isStaged ? 'Staged' : 'Unstaged'}
+                {isStaged ? 'Preparado' : 'Sin preparar'}
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-code-sm mt-0.5">
-              {stats.additions > 0 && <span className="text-primary">+{stats.additions}</span>}
-              {stats.deletions > 0 && <span className="text-magma">−{stats.deletions}</span>}
+              {stats.additions > 0 && <span className="text-secondary">+{stats.additions}</span>}
+              {stats.deletions > 0 && <span className="text-error">−{stats.deletions}</span>}
               {stats.additions === 0 && stats.deletions === 0 && (
                 <span className="text-on-surface-variant/70">sin cambios de línea</span>
               )}
@@ -204,7 +204,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
               onClick={() => setModo('unified')}
               className={cn(
                 'flex items-center gap-1 px-2 py-0.5 rounded text-code-sm font-semibold transition-colors',
-                !ladoALado ? 'bg-primary-container/20 text-primary' : 'text-on-surface-variant'
+                !ladoALado ? 'bg-primary-fixed/20 text-primary' : 'text-on-surface-variant'
               )}
             >
               <AlignJustify className="w-3 h-3" />
@@ -215,7 +215,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
               onClick={() => setModo('split')}
               className={cn(
                 'hidden md:flex items-center gap-1 px-2 py-0.5 rounded text-code-sm font-semibold transition-colors',
-                ladoALado ? 'bg-primary-container/20 text-primary' : 'text-on-surface-variant'
+                ladoALado ? 'bg-primary-fixed/20 text-primary' : 'text-on-surface-variant'
               )}
             >
               <Columns2 className="w-3 h-3" />
@@ -230,7 +230,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
           >
             {copiado ? (
               <>
-                <CheckCheck className="w-3 h-3 text-primary" />
+                <CheckCheck className="w-3 h-3 text-secondary" />
                 Copiado
               </>
             ) : (
@@ -241,11 +241,11 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
             )}
           </button>
           <div className="hidden lg:flex items-center gap-2 text-code-sm">
-            <span className="flex items-center text-primary">
+            <span className="flex items-center text-secondary">
               <Plus className="w-3 h-3 mr-0.5" />
               {stats.additions}
             </span>
-            <span className="flex items-center text-magma">
+            <span className="flex items-center text-error">
               <Minus className="w-3 h-3 mr-0.5" />
               {stats.deletions}
             </span>
@@ -308,9 +308,9 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
 
 function FilaUnificada({ line, html }: { line: LineaDiff; html?: string }) {
   let bgClass = 'hover:bg-white/[0.02] text-on-surface-variant';
-  if (line.type === 'header' || line.type === 'meta') bgClass = 'bg-secondary-container/30 text-secondary py-1 font-bold';
-  if (line.type === 'addition') bgClass = 'bg-primary-container/10 text-primary';
-  if (line.type === 'deletion') bgClass = 'bg-magma/10 text-magma';
+  if (line.type === 'header' || line.type === 'meta') bgClass = 'bg-secondary-deep/40 text-secondary py-1 font-bold';
+  if (line.type === 'addition') bgClass = 'bg-secondary-container/15 text-secondary';
+  if (line.type === 'deletion') bgClass = 'bg-error-container/35 text-error';
 
   return (
     <div className={`flex items-start px-2 py-0.5 min-w-0 overflow-hidden ${bgClass}`}>
@@ -345,11 +345,11 @@ function CeldaSplit({
   }
   const bg =
     lado.type === 'addition'
-      ? 'bg-primary-container/10 text-primary'
+      ? 'bg-secondary-container/15 text-secondary'
       : lado.type === 'deletion'
-        ? 'bg-magma/10 text-magma'
+        ? 'bg-error-container/35 text-error'
         : lado.type === 'header' || lado.type === 'meta'
-          ? 'bg-secondary-container/30 text-secondary'
+          ? 'bg-secondary-deep/40 text-secondary'
           : 'text-on-surface-variant';
   const num = lado.type === 'addition' ? lado.newNo : lado.oldNo ?? lado.newNo;
   return (

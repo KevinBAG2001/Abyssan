@@ -67,7 +67,7 @@ export function DetallesCommit({ commit }: { commit: GitCommit }) {
                 title="Copiar hash"
                 aria-label="Copiar hash"
               >
-                {copiado ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiado ? <Check className="w-3.5 h-3.5 text-secondary" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>

@@ -33,7 +33,7 @@ export function PanelExplicacion({ tipo, comandoGit, onCerrar }: Props) {
       aria-label="Explicación de la operación Git"
       className={cn(
         'fixed top-16 right-4 z-[55] w-[min(22rem,calc(100vw-2rem))]',
-        'rounded-lg border border-tertiary-fixed-dim/40 bg-surface-container-low/95 backdrop-blur-sm shadow-2xl',
+        'rounded-lg border border-secondary/40 bg-surface-container-low/95 backdrop-blur-sm shadow-2xl',
         'animate-[slideIn_200ms_ease-out]'
       )}
     >
@@ -71,7 +71,7 @@ export function PanelExplicacion({ tipo, comandoGit, onCerrar }: Props) {
                 aria-label="Copiar comando Git"
               >
                 {copiado ? (
-                  <Check className="w-3.5 h-3.5 text-primary" />
+                  <Check className="w-3.5 h-3.5 text-secondary" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
