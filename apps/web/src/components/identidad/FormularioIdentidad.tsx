@@ -43,10 +43,10 @@ export const FormularioIdentidad: React.FC<FormularioIdentidadProps> = ({
     )}
 
     {alcanceActual && !sinIdentidad && (
-      <div className="flex items-center gap-2 px-3 py-2 bg-primary-container/10 border border-primary/20 rounded-lg">
-        <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-        <p className="text-xs text-primary/90">
-          Configuración actual: <span className="font-medium">{alcanceActual}</span>
+      <div className="flex items-center gap-2 px-3 py-2 bg-secondary-deep/35 border border-secondary/40 rounded-lg">
+        <CheckCircle2 className="w-3.5 h-3.5 text-secondary shrink-0" />
+        <p className="text-xs text-on-secondary-deep">
+          Configuración actual: <span className="font-medium text-secondary">{alcanceActual}</span>
           {!sucio && <span className="text-on-surface-variant/80"> · sin cambios pendientes</span>}
         </p>
       </div>

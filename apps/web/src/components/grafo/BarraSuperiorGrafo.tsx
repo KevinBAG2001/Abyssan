@@ -31,8 +31,8 @@ export const BarraSuperiorGrafo: React.FC<BarraSuperiorGrafoProps> = ({
 }) => (
   <div className="h-10 bg-surface-container-low border-b border-outline-variant px-4 flex items-center justify-between select-none shrink-0 gap-3 min-w-0">
     <div className="flex items-center gap-2 min-w-0 shrink">
-      <GitBranch className="w-4 h-4 text-ion shrink-0" />
-      <span className={ui.labelCaps}>Commit Graph</span>
+      <GitBranch className="w-4 h-4 text-primary-fixed shrink-0" />
+      <span className={ui.labelCaps}>Grafo de commits</span>
       <div className="hidden sm:flex items-center gap-1 min-w-0 overflow-hidden">
         {ramasVisibles.map((r) => (
           <ChipRama key={r} nombre={r} tipo="rama" />

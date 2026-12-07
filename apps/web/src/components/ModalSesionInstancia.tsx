@@ -24,8 +24,7 @@ export const ModalSesionInstancia: React.FC<ModalSesionInstanciaProps> = ({
         id="titulo-sesion-instancia"
         titulo="Token de instancia"
         subtitulo="Esta instancia no está en loopback y exige autenticación"
-        icono={<KeyRound className="w-4 h-4 text-ember" />}
-        onCerrar={() => undefined}
+        icono={<KeyRound className="w-4 h-4 text-primary" />}
       />
       <form
         className="px-5 py-4 space-y-4"

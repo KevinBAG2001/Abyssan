@@ -66,7 +66,7 @@ function ConsolaListaOperaciones({ operaciones }: { operaciones: GitOperacion[] 
                   ariaLabel={`${etiquetaTipo(op.tipo)} en curso`}
                 />
               ) : op.estado === 'exito' ? (
-                <CheckCircle className="w-3 h-3 text-primary shrink-0" />
+                <CheckCircle className="w-3 h-3 text-secondary shrink-0" />
               ) : (
                 <XCircle className="w-3 h-3 text-error shrink-0" />
               )}
@@ -120,7 +120,7 @@ function ConsolaListaLogs({
           <div key={log.id} className="flex items-start gap-2 py-0.5 hover:bg-white/[0.02] rounded px-1 min-w-0">
             <span className="text-on-surface-variant/70 shrink-0">{new Date(log.timestamp).toLocaleTimeString()}</span>
             {log.success ? (
-              <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+              <CheckCircle className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
             ) : (
               <XCircle className="w-3.5 h-3.5 text-error shrink-0 mt-0.5" />
             )}
@@ -238,11 +238,13 @@ function ConsolaBarraTitulo({
         <span
           className={cn(
             'size-2 rounded-full shrink-0',
-            estadoListo ? 'bg-primary glow-biolume-sm' : 'bg-ember animate-pulse'
+            estadoListo ? 'bg-secondary glow-secondary-sm' : 'bg-ember animate-pulse'
           )}
           title={estadoListo ? 'Listo' : 'Operación en curso'}
         />
-        <span className="text-primary font-semibold hidden sm:inline">{estadoListo ? 'Ready' : 'Busy'}</span>
+        <span className={cn('font-semibold hidden sm:inline', estadoListo ? 'text-secondary' : 'text-ember')}>
+          {estadoListo ? 'Listo' : 'Ocupado'}
+        </span>
         <ConsolaMetaHead headShortHash={headShortHash} currentBranch={currentBranch} />
         <Terminal className="w-3.5 h-3.5 text-primary shrink-0 sm:ml-1" />
         <span className="truncate hidden sm:inline">Consola Git</span>
@@ -308,9 +310,9 @@ export const GitConsoleDrawer: React.FC<GitConsoleDrawerProps> = ({
           )}
         >
           <div className="flex items-center gap-1.5 border-b border-outline-variant px-4 py-2 bg-void">
-            <span className="size-2.5 rounded-full bg-magma/80" />
-            <span className="size-2.5 rounded-full bg-ember/80" />
-            <span className="size-2.5 rounded-full bg-primary/80" />
+            <span className="size-2.5 rounded-full bg-primary-fixed/85" />
+            <span className="size-2.5 rounded-full bg-secondary-container/90" />
+            <span className="size-2.5 rounded-full bg-ion/75" />
             <span className="ml-2 text-code-sm text-on-surface-variant/70">abyssan — git</span>
           </div>
 

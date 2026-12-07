@@ -40,7 +40,7 @@ function iconoEstadoArchivo(fileStatus: GitFileStatus['status']) {
   switch (fileStatus) {
     case 'added':
     case 'untracked':
-      return <FilePlus className="w-3.5 h-3.5 text-primary shrink-0" />;
+      return <FilePlus className="w-3.5 h-3.5 text-secondary shrink-0" />;
     case 'modified':
       return <FileEdit className="w-3.5 h-3.5 text-ember shrink-0" />;
     case 'deleted':
@@ -230,13 +230,13 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className={cn(ui.labelCaps, 'text-primary')}>Preparados ({stagedFiles.length})</span>
+            <span className={cn(ui.labelCaps, 'text-secondary')}>Preparados ({stagedFiles.length})</span>
           </div>
 
           {stagedFiles.length === 0 ? (
             <div className="text-code-sm text-on-surface-variant/60 py-1 italic">Ningún archivo en staging</div>
           ) : (
-            <div className={cn(ui.panelInset, 'border-primary/30 bg-surface-container-high/30 divide-y divide-outline-variant/50')}>
+            <div className={cn(ui.panelInset, 'border-secondary-container/45 bg-surface-container-high/30 divide-y divide-outline-variant/50')}>
               {stagedFiles.map((file) => {
                 const isSelected = selectedFile?.path === file.path && selectedFile.staged;
                 return (
@@ -244,7 +244,7 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
                     key={`staged-${file.path}`}
                     className={cn(
                       'group flex items-center justify-between px-2 py-1.5 text-label-md transition-colors',
-                      isSelected ? 'bg-primary/10 text-primary' : 'text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface'
+                      isSelected ? 'bg-secondary-container/20 text-on-surface' : 'text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface'
                     )}
                   >
                     <button
@@ -252,7 +252,7 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
                       onClick={() => onSelectFile(file)}
                       className="flex items-center gap-2 truncate pr-2 text-left min-w-0 flex-1"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
                       {iconoEstadoArchivo(file.status)}
                       <span className="truncate font-mono text-code-sm">{file.path}</span>
                     </button>

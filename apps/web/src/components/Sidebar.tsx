@@ -147,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       {branch.name}
                     </button>
                     <div className="flex items-center shrink-0 ml-1 gap-0.5">
-                      {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-primary" />}
+                      {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-secondary" />}
                       {!isCurrent && (
                         <button
                           type="button"

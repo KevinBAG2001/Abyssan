@@ -1,3 +1,4 @@
+import { ModalErrorConexion } from '../ModalErrorConexion';
 import { ModalIdentidadGit } from '../ModalIdentidadGit';
 import { ModalSesionInstancia } from '../ModalSesionInstancia';
 import { PanelExplicacion } from '../PanelExplicacion';
@@ -13,10 +14,13 @@ type ExplicacionVisible = {
 type CapasEstadoAppProps = {
   toast: { message: string; type: 'success' | 'error' } | null;
   requiereToken: boolean;
+  errorConexion: string | null;
+  apiUrl: string;
   sesionLista: boolean;
   sesionCargando: boolean;
   sesionError: string | null;
   onAbrirSesion: (token?: string) => Promise<boolean>;
+  onReintentarConexion: () => Promise<void>;
   explicacion: ExplicacionVisible | null;
   onCerrarExplicacion: () => void;
   timelineAbierta: boolean;
@@ -34,10 +38,13 @@ type CapasEstadoAppProps = {
 export function CapasEstadoApp({
   toast,
   requiereToken,
+  errorConexion,
+  apiUrl,
   sesionLista,
   sesionCargando,
   sesionError,
   onAbrirSesion,
+  onReintentarConexion,
   explicacion,
   onCerrarExplicacion,
   timelineAbierta,
@@ -55,11 +62,20 @@ export function CapasEstadoApp({
     <>
       {toast ? <ToastNotificacion mensaje={toast.message} tipo={toast.type} /> : null}
 
-      {requiereToken && !sesionLista ? (
+      {errorConexion && !sesionLista ? (
+        <ModalErrorConexion
+          apiUrl={apiUrl}
+          mensaje={errorConexion}
+          cargando={sesionCargando}
+          onReintentar={onReintentarConexion}
+        />
+      ) : null}
+
+      {requiereToken && !sesionLista && !errorConexion ? (
         <ModalSesionInstancia error={sesionError} cargando={sesionCargando} onAbrir={onAbrirSesion} />
       ) : null}
 
-      {sesionCargando && !sesionLista && !requiereToken ? (
+      {sesionCargando && !sesionLista && !requiereToken && !errorConexion ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-void/40">
           <p className="text-code-sm text-on-surface-variant">Abriendo sesión…</p>
         </div>
