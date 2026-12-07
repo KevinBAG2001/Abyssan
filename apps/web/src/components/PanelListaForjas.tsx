@@ -5,9 +5,9 @@ function claseLineaDiff(line: string): string {
   if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff ') || line.startsWith('index ')) {
     return 'text-on-surface-variant/70';
   }
-  if (line.startsWith('+')) return 'text-primary bg-primary-container/5';
-  if (line.startsWith('-')) return 'text-error bg-magma/5';
-  if (line.startsWith('@@')) return 'text-secondary';
+  if (line.startsWith('+')) return 'text-secondary bg-secondary-container/15';
+  if (line.startsWith('-')) return 'text-error bg-error-container/35';
+  if (line.startsWith('@@')) return 'text-primary';
   return 'text-on-surface-variant';
 }
 
@@ -99,7 +99,7 @@ export function PanelListaForjas({
                   type="button"
                   disabled={checkoutEnCurso}
                   onClick={onCheckout}
-                  className="px-2.5 py-1 text-[11px] font-bold bg-secondary-container hover:brightness-110 text-on-primary rounded disabled:opacity-40"
+                  className="px-2.5 py-1 text-[11px] font-bold bg-secondary-container hover:brightness-110 text-on-secondary-container rounded disabled:opacity-40"
                 >
                   Checkout rama
                 </button>

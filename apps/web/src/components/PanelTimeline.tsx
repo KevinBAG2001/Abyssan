@@ -79,11 +79,11 @@ function TimelineListaEntradas({
               className={cn(
                 'w-full text-left px-3 py-2.5 border-l-2 text-code-sm transition-colors',
                 activa
-                  ? 'border-ion bg-surface-container-highest text-on-surface'
+                  ? 'border-primary-fixed bg-surface-container-highest text-on-surface'
                   : 'border-transparent hover:bg-surface-container-high text-on-surface-variant'
               )}
             >
-              <span className="block font-mono text-code-sm text-ion/80 uppercase">{etiquetaTipo(e.tipo)}</span>
+              <span className="block font-mono text-code-sm text-secondary uppercase">{etiquetaTipo(e.tipo)}</span>
               <span className="block truncate font-semibold">{e.descripcion}</span>
               <span className="block text-code-sm text-on-surface-variant/70">{hora(e.timestamp)}</span>
               {e.estado && e.estado !== 'completada' && (
@@ -155,7 +155,7 @@ function TimelineDetalleEntrada({
             title="Copiar comando"
             aria-label="Copiar comando Git"
           >
-            {copiado ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiado ? <Check className="w-3.5 h-3.5 text-secondary" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
@@ -165,7 +165,7 @@ function TimelineDetalleEntrada({
           type="button"
           disabled={loading || !entrada.puedeDeshacer}
           onClick={() => onDeshacer(entrada.id)}
-          className={cn(ui.btnSecundario, 'border-ion/40 text-ion bg-ion/10 hover:bg-ion/15 text-code-sm')}
+          className={cn(ui.btnGhost, 'text-code-sm')}
           title={entrada.puedeDeshacer ? 'Deshacer esta operación' : entrada.motivoBloqueo}
         >
           <Undo2 className="w-3.5 h-3.5" />
@@ -190,9 +190,9 @@ export const PanelTimeline: React.FC<Props> = ({ entradas, loading, onCerrar, on
   return (
     <Dialogo onCerrar={onCerrar} labelledBy="titulo-timeline" ancho="xl" className="max-w-3xl">
       <div className="flex items-center gap-1.5 border-b border-outline-variant px-4 py-2 bg-void shrink-0">
-        <span className="size-2.5 rounded-full bg-magma/80" />
-        <span className="size-2.5 rounded-full bg-ember/80" />
-        <span className="size-2.5 rounded-full bg-primary/80" />
+        <span className="size-2.5 rounded-full bg-primary-fixed/85" />
+        <span className="size-2.5 rounded-full bg-secondary-container/90" />
+        <span className="size-2.5 rounded-full bg-ion/75" />
         <span className="ml-2 text-code-sm text-on-surface-variant/70 font-mono">abyssan — timeline</span>
       </div>
 
@@ -200,7 +200,7 @@ export const PanelTimeline: React.FC<Props> = ({ entradas, loading, onCerrar, on
         id="titulo-timeline"
         titulo="Timeline — Time Machine"
         subtitulo="Journal de operaciones. El reflog sigue en la consola como red de emergencia."
-        icono={<History className="w-4 h-4 text-tertiary-fixed-dim" />}
+        icono={<History className="w-4 h-4 text-secondary" />}
         onCerrar={onCerrar}
       />
 

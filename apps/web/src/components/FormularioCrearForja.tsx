@@ -98,7 +98,7 @@ export function FormularioCrearForja({
         <button
           type="submit"
           disabled={creando || !titulo.trim() || ramaActual === base}
-          className="px-3 py-1.5 text-xs font-bold bg-secondary-container hover:brightness-110 text-on-primary rounded disabled:opacity-40"
+          className="px-3 py-1.5 text-xs font-bold bg-secondary-container hover:brightness-110 text-on-secondary-container rounded disabled:opacity-40"
         >
           {etiquetaCrear}
         </button>

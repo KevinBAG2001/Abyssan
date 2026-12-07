@@ -72,19 +72,19 @@ export const AVATARES_IDENTIDAD: AvatarIdentidad[] = [
   },
   {
     id: 4,
-    etiqueta: 'Biolume',
+    etiqueta: 'Cobalto',
     svg: (maskId) => (
       <svg aria-hidden="true" fill="none" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
         <mask id={maskId} maskUnits="userSpaceOnUse" width="36" height="36" x="0" y="0">
           <rect fill="#FFFFFF" height="36" rx="72" width="36" />
         </mask>
         <g mask={`url(#${maskId})`}>
-          <rect fill="#d8fcb3" height="36" width="36" />
-          <rect fill="#89fcb3" height="36" rx="6" transform="translate(9 -5) rotate(219 18 18)" width="36" />
+          <rect fill="#1e3a8a" height="36" width="36" />
+          <rect fill="#2b59c3" height="36" rx="6" transform="translate(9 -5) rotate(219 18 18)" width="36" />
           <g transform="translate(4.5 -4) rotate(9 18 18)">
-            <path d="M15 19c2 1 4 1 6 0" fill="none" stroke="#000" strokeLinecap="round" />
-            <rect fill="#000" height="2" rx="1" width="1.5" x="10" y="14" />
-            <rect fill="#000" height="2" rx="1" width="1.5" x="24" y="14" />
+            <path d="M15 19c2 1 4 1 6 0" fill="none" stroke="#FFF" strokeLinecap="round" />
+            <rect fill="#FFF" height="2" rx="1" width="1.5" x="10" y="14" />
+            <rect fill="#FFF" height="2" rx="1" width="1.5" x="24" y="14" />
           </g>
         </g>
       </svg>

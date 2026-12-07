@@ -17,7 +17,7 @@ interface BranchCompareModalProps {
 }
 
 const selectRama =
-  'w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-1.5 text-code-sm text-on-surface font-mono focus:outline-none focus:border-tertiary-fixed-dim';
+  'w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-1.5 text-code-sm text-on-surface font-mono focus:outline-none focus:border-primary-fixed';
 
 export const BranchCompareModal: React.FC<BranchCompareModalProps> = ({
   repoPath,
@@ -69,7 +69,7 @@ export const BranchCompareModal: React.FC<BranchCompareModalProps> = ({
         id="titulo-compare"
         titulo="Comparar y fusionar ramas"
         subtitulo="Ahead/behind y vista previa de commits"
-        icono={<GitCompare className="w-4 h-4 text-tertiary-fixed-dim" />}
+        icono={<GitCompare className="w-4 h-4 text-secondary" />}
         onCerrar={onClose}
       />
 
@@ -135,7 +135,7 @@ export const BranchCompareModal: React.FC<BranchCompareModalProps> = ({
             </div>
 
             <div className={cn(ui.panelInset, 'p-3 flex items-center gap-2 text-code-sm text-on-surface-variant')}>
-              <FileText className="w-4 h-4 text-tertiary-fixed-dim shrink-0" />
+              <FileText className="w-4 h-4 text-secondary shrink-0" />
               <span className="font-mono truncate">{comparison.diffSummary}</span>
             </div>
 
@@ -202,7 +202,7 @@ export const BranchCompareModal: React.FC<BranchCompareModalProps> = ({
             type="button"
             onClick={fusionar}
             disabled={!comparison || comparison.aheadCount === 0 || loading}
-            className={cn(ui.btnPrimario, 'bg-tertiary-container text-on-tertiary-container border border-tertiary-fixed-dim/30')}
+            className={ui.btnPrimario}
           >
             <Merge className="w-4 h-4" />
             Fusionar en {baseBranch}

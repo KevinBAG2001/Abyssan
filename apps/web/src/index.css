@@ -1,75 +1,82 @@
 @import "tailwindcss";
 
 /*
- * Stitch / Abyssan Instrument — design tokens (fuente única de verdad visual).
- * Paleta funcional: Biolume (primary), Pulse (secondary), Ion (tertiary), Magma (error).
- * En componentes React usar clases semánticas (bg-primary-container) o `ui` en lib/diseno.ts.
+ * Sistema visual Abyssan — paleta oscura «Batman dark» (estilo Motionsites).
+ * Fuente única de verdad visual: fondo #0B0B10, rojo principal #E23636,
+ * azul de apoyo #2B59C3 / #1E3A8A y morado solo como acento puntual (sin verde).
+ * En componentes React usar clases semánticas o `ui` en lib/diseno.ts.
  * No hardcodear hex fuera de este archivo.
  */
 @theme {
-  /* Stitch / Abyssan Instrument — superficies */
-  --color-background: #121318;
-  --color-surface: #121318;
-  --color-surface-dim: #121318;
-  --color-surface-bright: #38393f;
-  --color-surface-container-lowest: #0d0e13;
-  --color-surface-container-low: #1a1b21;
-  --color-surface-container: #1e1f25;
-  --color-surface-container-high: #292a2f;
-  --color-surface-container-highest: #34343a;
-  --color-surface-variant: #34343a;
-  --color-surface-tint: #1fe0b1;
+  /* Superficies — Batman dark */
+  --color-background: #0b0b10;
+  --color-surface: #0b0b10;
+  --color-surface-dim: #0b0b10;
+  --color-surface-bright: #34344a;
+  --color-surface-container-lowest: #0b0b10;
+  --color-surface-container-low: #111119;
+  --color-surface-container: #161621;
+  --color-surface-container-high: #1e1e2c;
+  --color-surface-container-highest: #28283a;
+  --color-surface-variant: #28283a;
+  --color-surface-tint: #e23636;
 
-  /* Texto */
-  --color-on-background: #e3e1e9;
-  --color-on-surface: #e3e1e9;
-  --color-on-surface-variant: #bacac2;
-  --color-inverse-surface: #e3e1e9;
-  --color-inverse-on-surface: #2f3036;
+  /* Texto — contraste WCAG AA/AAA sobre superficies oscuras */
+  --color-on-background: #f0f0f5;
+  --color-on-surface: #f0f0f5;
+  --color-on-surface-variant: #a8aec2;
+  --color-inverse-surface: #f0f0f5;
+  --color-inverse-on-surface: #111119;
 
-  /* Primario — Biolume */
-  --color-primary: #c4ffe7;
-  --color-on-primary: #00382a;
-  --color-primary-container: #3ef0c0;
-  --color-on-primary-container: #006951;
-  --color-primary-fixed: #51fdcc;
-  --color-primary-fixed-dim: #1fe0b1;
-  --color-inverse-primary: #006c53;
+  /* Primario — Rojo principal (#E23636 para foco/activos/borde; #D42828 + #FFFFFF >= 5:1 AA en botones) */
+  --color-primary: #f25555;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d42828;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #e23636;
+  --color-primary-fixed-dim: #b91c1c;
+  --color-inverse-primary: #991b1b;
 
-  /* Secundario — Pulse Cyan */
-  --color-secondary: #7dd0ff;
-  --color-on-secondary: #00344a;
-  --color-secondary-container: #1c9bcf;
-  --color-on-secondary-container: #002d41;
-  --color-secondary-fixed: #c4e7ff;
-  --color-secondary-fixed-dim: #7dd0ff;
+  /* Secundario e info — Azul de apoyo (#2B59C3 / #1E3A8A) */
+  --color-secondary: #6b9bff;
+  --color-on-secondary: #0b0b10;
+  --color-secondary-container: #2b59c3;
+  --color-on-secondary-container: #ffffff;
+  --color-secondary-deep: #1e3a8a;
+  --color-on-secondary-deep: #e8f0ff;
+  --color-secondary-fixed: #a8c5ff;
+  --color-secondary-fixed-dim: #5b8af0;
 
-  /* Terciario — Ion Violet */
-  --color-tertiary: #f8efff;
-  --color-on-tertiary: #3c0e86;
-  --color-tertiary-container: #dfceff;
-  --color-on-tertiary-container: #6a46b4;
-  --color-tertiary-fixed: #eaddff;
-  --color-tertiary-fixed-dim: #d2bcff;
+  /* Éxito — Azul de apoyo en lugar de verde */
+  --color-success: #6b9bff;
+  --color-success-container: #1e3a8a;
+  --color-on-success-container: #e8f0ff;
 
-  /* Error — Magma */
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
+  /* Terciario — Morado solo como acento puntual */
+  --color-tertiary: #e9d5ff;
+  --color-on-tertiary: #2e1065;
+  --color-tertiary-container: #4c1d95;
+  --color-on-tertiary-container: #f3e8ff;
+  --color-tertiary-fixed: #d8b4fe;
+  --color-tertiary-fixed-dim: #a855f7;
 
-  /* Acentos funcionales del UI Kit */
-  --color-void: #07080d;
-  --color-biolume: #3ef0c0;
-  --color-pulse: #5ec8ff;
-  --color-magma: #ff5a7a;
-  --color-ember: #ffb020;
-  --color-ion: #b08cff;
-  --color-gold: #f0c85a;
+  /* Error y destructivo */
+  --color-error: #ff8a8a;
+  --color-on-error: #ffffff;
+  --color-error-container: #4c1318;
+  --color-on-error-container: #ffd6d6;
+
+  /* Acentos funcionales del UI Kit (sin verde) */
+  --color-void: #06060a;
+  --color-pulse: #5b8af0;
+  --color-magma: #ff5c77;
+  --color-ember: #f5b041;
+  --color-ion: #a855f7;
+  --color-gold: #f2c94c;
 
   /* Bordes */
-  --color-outline: #84948d;
-  --color-outline-variant: #3b4a44;
+  --color-outline: #4b4e68;
+  --color-outline-variant: #252536;
 
   /* Tipografía */
   --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -152,7 +159,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-primary-fixed);
     outline-offset: 2px;
   }
 
@@ -213,12 +220,16 @@
     font-family: var(--font-mono);
   }
 
-  .glow-biolume {
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary-container) 30%, transparent);
+  .glow-primary {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-primary-fixed) 32%, transparent);
   }
 
-  .glow-biolume-sm {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary-container) 20%, transparent);
+  .glow-primary-sm {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary-fixed) 24%, transparent);
+  }
+
+  .glow-secondary-sm {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-secondary-container) 30%, transparent);
   }
 
   .scrollbar-none {

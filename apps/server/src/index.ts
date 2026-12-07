@@ -1,4 +1,7 @@
-import { cargarEntorno } from './infrastructure/seguridad/cargarEntorno.js';
+import {
+  cargarEntorno,
+  formatearMensajeFaltaProjectsRoot,
+} from './infrastructure/seguridad/cargarEntorno.js';
 import express from 'express';
 import cors from 'cors';
 import http from 'http';
@@ -30,7 +33,7 @@ const BIND_HOST = obtenerBindHost();
 validarConfiguracionToken();
 
 if (!process.env.PROJECTS_ROOT?.trim()) {
-  console.error('[Abyssan] PROJECTS_ROOT no está configurado. Copia .env.example a .env en la raíz del repo.');
+  console.error(formatearMensajeFaltaProjectsRoot());
   process.exit(1);
 }
 

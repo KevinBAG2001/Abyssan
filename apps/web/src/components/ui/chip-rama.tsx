@@ -28,7 +28,7 @@ export function ChipRama({ nombre, tipo = 'rama', className }: ChipRamaProps) {
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-ion/20 text-ion border border-ion/40 shrink-0',
+          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-ion/20 text-tertiary-fixed border border-ion/50 shrink-0',
           className
         )}
       >
@@ -42,7 +42,7 @@ export function ChipRama({ nombre, tipo = 'rama', className }: ChipRamaProps) {
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-secondary bg-secondary/15 border border-secondary/30 border-dashed shrink-0',
+          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-secondary bg-secondary-container/20 border border-secondary/40 border-dashed shrink-0',
           className
         )}
       >
@@ -53,7 +53,7 @@ export function ChipRama({ nombre, tipo = 'rama', className }: ChipRamaProps) {
   }
 
   return (
-    <span className={cn(ui.chipRama, 'text-[10px] font-bold text-primary bg-primary-container/20 border-primary/30', className)}>
+    <span className={cn(ui.chipRama, 'text-[10px] font-bold text-primary bg-primary-fixed/15 border-primary-fixed/40', className)}>
       <GitBranch className="w-2.5 h-2.5 shrink-0" />
       <span className="truncate max-w-[8rem]">{nombre}</span>
     </span>

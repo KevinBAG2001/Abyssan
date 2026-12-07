@@ -71,7 +71,50 @@ export type SolicitudForjaCreada = {
   titulo: string;
 };
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+export const API_URL_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+export function mensajeErrorConexion(urlBase = API_URL_BASE): string {
+  return `No se pudo conectar con el servidor de Abyssan en ${urlBase}. Verifica que el API esté corriendo (\`pnpm dev:server\`) y que \`PROJECTS_ROOT\` esté definido en \`.env\`.`;
+}
+
+export class ErrorRedApi extends Error {
+  readonly codigo = 'ERROR_RED_API' as const;
+  readonly urlBase: string;
+
+  constructor(urlBase = API_URL_BASE, causa?: unknown) {
+    super(mensajeErrorConexion(urlBase));
+    this.name = 'ErrorRedApi';
+    this.urlBase = urlBase;
+    if (causa !== undefined) {
+      this.cause = causa;
+    }
+  }
+}
+
+export class ErrorHttpApi extends Error {
+  readonly status: number;
+  readonly requiereToken: boolean;
+
+  constructor(mensaje: string, status: number, requiereToken = false) {
+    super(mensaje);
+    this.name = 'ErrorHttpApi';
+    this.status = status;
+    this.requiereToken = requiereToken;
+  }
+}
+
+export function esErrorRedApi(err: unknown): boolean {
+  if (err instanceof ErrorRedApi) return true;
+  if (err instanceof TypeError) return true;
+  if (err instanceof ErrorHttpApi && (err.status === 502 || err.status === 503 || err.status === 504)) {
+    return true;
+  }
+  return false;
+}
+
+export function esErrorNoAutorizadoApi(err: unknown): boolean {
+  return err instanceof ErrorHttpApi && (err.status === 401 || err.requiereToken);
+}
 
 type VistaOperacionHttp = {
   operationId: string;
@@ -123,20 +166,29 @@ export class HttpGitApi {
   }
 
   private async pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(`${API_BASE}${ruta}`, {
-      ...init,
-      credentials: 'include',
-      headers: this.cabeceras(init?.headers),
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL_BASE}${ruta}`, {
+        ...init,
+        credentials: 'include',
+        headers: this.cabeceras(init?.headers),
+      });
+    } catch (err) {
+      throw new ErrorRedApi(API_URL_BASE, err);
+    }
     if (!res.ok) {
       let mensaje = `Error HTTP ${res.status}`;
+      let requiereToken = res.status === 401;
       try {
         const cuerpo = (await res.json()) as Envelope<T>;
         if (cuerpo.mensaje) mensaje = cuerpo.mensaje;
+        if (cuerpo.meta && typeof cuerpo.meta.requiereToken === 'boolean') {
+          requiereToken = cuerpo.meta.requiereToken;
+        }
       } catch {
         /* cuerpo no JSON */
       }
-      throw new Error(mensajeCliente(mensaje));
+      throw new ErrorHttpApi(mensajeCliente(mensaje), res.status, requiereToken);
     }
     const cuerpo = (await res.json()) as Envelope<T>;
     if (!cuerpo.exito) {
