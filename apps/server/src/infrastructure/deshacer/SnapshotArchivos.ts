@@ -3,7 +3,9 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { obtenerDirAbyssan } from '../auditoria/AuditoriaJsonlAdapter.js';
 import {
+  canonizarRuta,
   estaContenidaEnRaiz,
+  resolverRutaArchivoSegura,
   validarRutaArchivoEnRepositorio,
   validarRutaRepositorio,
 } from '../seguridad/validarRutaRepositorio.js';
@@ -32,11 +34,12 @@ export function obtenerDirSnapshots(dirBase?: string): string {
 }
 
 function asegurarContencion(destino: string, raiz: string): string {
-  const dest = path.resolve(destino);
-  if (!estaContenidaEnRaiz(dest, path.resolve(raiz))) {
+  const raizCanon = canonizarRuta(raiz);
+  const destCanon = canonizarRuta(destino);
+  if (!estaContenidaEnRaiz(destCanon, raizCanon)) {
     throw new Error('Ruta de snapshot fuera del directorio permitido');
   }
-  return dest;
+  return destCanon;
 }
 
 function rutaEnSnapshot(dirSnapshot: string, relativo: string): string {
@@ -68,18 +71,15 @@ export function crearSnapshotArchivos(
 
   for (const relativo of vistas) {
     let seguro: string;
+    let origen: string;
     try {
       seguro = validarRutaArchivoEnRepositorio(repo, relativo);
+      origen = resolverRutaArchivoSegura(repo, seguro);
     } catch {
       manifest.omitidos.push({ path: relativo, motivo: 'Ruta de archivo no autorizada' });
       continue;
     }
 
-    const origen = path.resolve(repo, seguro);
-    if (!estaContenidaEnRaiz(origen, repo)) {
-      manifest.omitidos.push({ path: seguro, motivo: 'Ruta de archivo fuera del repositorio' });
-      continue;
-    }
     if (!fs.existsSync(origen)) {
       manifest.omitidos.push({ path: seguro, motivo: 'El archivo ya no existía' });
       continue;
@@ -120,12 +120,10 @@ export function restaurarSnapshot(id: string, repoPath: string, dirBase?: string
     const seguro = validarRutaArchivoEnRepositorio(repo, relativo);
     const origen = rutaEnSnapshot(dirSnapshot, seguro);
     if (!fs.existsSync(origen) || !fs.statSync(origen).isFile()) continue;
-    const dest = path.resolve(repo, seguro);
-    if (!estaContenidaEnRaiz(dest, repo)) {
-      throw new Error('Ruta de archivo fuera del repositorio');
-    }
+    const dest = resolverRutaArchivoSegura(repo, seguro);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(origen, dest);
+    const destFinal = resolverRutaArchivoSegura(repo, seguro);
+    fs.copyFileSync(origen, destFinal);
     restaurados.push(seguro);
   }
 

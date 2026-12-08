@@ -43,7 +43,11 @@ import { construirDiffArchivoNuevo, LIMITE_DIFF_ARCHIVO_NUEVO } from './diffArch
 import { parsearNameStatus } from './parsearNameStatus.js';
 import { ejecutarEnClonTemporal } from './sandboxGit.js';
 import { extraerConflictosMergeTree } from './extraerConflictosMergeTree.js';
-import { validarHashGit, validarRutaRepositorio } from '../seguridad/validarRutaRepositorio.js';
+import {
+  resolverRutaArchivoSegura,
+  validarHashGit,
+  validarRutaRepositorio,
+} from '../seguridad/validarRutaRepositorio.js';
 import { validarRefRecuperacion } from '../seguridad/politicaRefs.js';
 
 const DIRECTORIOS_IGNORADOS = new Set([
@@ -397,7 +401,7 @@ export class SimpleGitAdapter implements IGitRepository {
     }
     if (!porcelain.startsWith('??')) return null;
 
-    const abs = path.join(repoPath, filePath);
+    const abs = resolverRutaArchivoSegura(repoPath, filePath);
     if (!fs.existsSync(abs)) return null;
     const stat = fs.statSync(abs);
     if (!stat.isFile()) return null;
@@ -562,7 +566,7 @@ export class SimpleGitAdapter implements IGitRepository {
       const status = await git.status();
       const esSinSeguimiento = status.not_added.includes(filePath);
       if (esSinSeguimiento) {
-        const full = path.join(repoPath, filePath);
+        const full = resolverRutaArchivoSegura(repoPath, filePath);
         fs.rmSync(full, { recursive: true, force: true });
         this.logRepository.addLog(`discard untracked "${filePath}"`, Date.now() - start, true);
         return;
@@ -758,10 +762,11 @@ export class SimpleGitAdapter implements IGitRepository {
   }
 
   async escribirArchivoRelativo(repoPath: string, filePath: string, contenido: string): Promise<void> {
-    const full = path.join(repoPath, filePath);
+    const full = resolverRutaArchivoSegura(repoPath, filePath);
     const dir = path.dirname(full);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(full, contenido, 'utf8');
+    const fullRevalidado = resolverRutaArchivoSegura(repoPath, filePath);
+    fs.writeFileSync(fullRevalidado, contenido, 'utf8');
   }
 
   // --- Remotos ---
@@ -1027,7 +1032,7 @@ export class SimpleGitAdapter implements IGitRepository {
 
   // --- Conflictos ---
   async getConflictDetails(repoPath: string, filePath: string): Promise<ConflictEntity> {
-    const fullPath = path.join(repoPath, filePath);
+    const fullPath = resolverRutaArchivoSegura(repoPath, filePath);
     const rawConflict = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : '';
     const git = this.getGitInstance(repoPath);
 
@@ -1061,7 +1066,7 @@ export class SimpleGitAdapter implements IGitRepository {
   }
 
   async resolveConflict(repoPath: string, filePath: string, resolvedContent: string): Promise<void> {
-    const fullPath = path.join(repoPath, filePath);
+    const fullPath = resolverRutaArchivoSegura(repoPath, filePath);
     fs.writeFileSync(fullPath, resolvedContent, 'utf8');
     await this.stageFile(repoPath, filePath);
   }
