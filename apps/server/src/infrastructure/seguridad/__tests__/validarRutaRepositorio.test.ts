@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {
   validarRutaRepositorio,
   validarRutaArchivoEnRepositorio,
+  resolverRutaArchivoSegura,
   obtenerRaizProyectos,
   esRutaArchivoAbsoluta,
   validarDestinoNuevo,
@@ -16,6 +17,9 @@ import {
   validarIndiceStash,
   validarTipoReset,
 } from '../validarRutaRepositorio.js';
+import { SimpleGitAdapter } from '../../git/SimpleGitAdapter.js';
+import { InMemoryCommandLogAdapter } from '../../logging/InMemoryCommandLogAdapter.js';
+import { crearSnapshotArchivos, restaurarSnapshot } from '../../deshacer/SnapshotArchivos.js';
 
 describe('validarRutaRepositorio', () => {
   const raizOriginal = process.env.PROJECTS_ROOT;
@@ -94,6 +98,102 @@ describe('validarRutaRepositorio', () => {
   it('validarRutaArchivoEnRepositorio debe rechazar .. en la ruta', () => {
     const repo = path.join(raiz, 'mi-repo');
     expect(() => validarRutaArchivoEnRepositorio(repo, path.join('..', '..', 'secret.txt'))).toThrow();
+  });
+
+  it('rechaza carpeta-symlink hacia fuera con archivo nuevo inexistente (H1)', async () => {
+    const repo = path.join(raiz, 'repo-symlink-dir');
+    const fuera = fs.mkdtempSync(path.join(os.tmpdir(), 'abyssan-fuera-dir-'));
+    const dirSnapshots = fs.mkdtempSync(path.join(os.tmpdir(), 'abyssan-snaps-'));
+    fs.mkdirSync(repo, { recursive: true });
+    const enlace = path.join(repo, 'enlace');
+
+    try {
+      const tipo = process.platform === 'win32' ? 'junction' : 'dir';
+      fs.symlinkSync(fuera, enlace, tipo);
+
+      expect(() => validarRutaArchivoEnRepositorio(repo, 'enlace/nuevo.txt')).toThrow(
+        'fuera del repositorio'
+      );
+      expect(() => validarRutaArchivoEnRepositorio(repo, 'enlace/sub/nuevo.txt')).toThrow(
+        'fuera del repositorio'
+      );
+      expect(() => resolverRutaArchivoSegura(repo, 'enlace/nuevo.txt')).toThrow(
+        'fuera del repositorio'
+      );
+
+      const adapter = new SimpleGitAdapter(new InMemoryCommandLogAdapter());
+      await expect(adapter.escribirArchivoRelativo(repo, 'enlace/nuevo.txt', 'malicioso')).rejects.toThrow(
+        'fuera del repositorio'
+      );
+      await expect(adapter.resolveConflict(repo, 'enlace/nuevo.txt', 'malicioso')).rejects.toThrow(
+        'fuera del repositorio'
+      );
+      expect(fs.existsSync(path.join(fuera, 'nuevo.txt'))).toBe(false);
+
+      // Snapshot legítimo cuyo destino se reemplaza por un symlink antes de restaurar
+      const subLegitima = path.join(repo, 'datos');
+      fs.mkdirSync(subLegitima, { recursive: true });
+      fs.writeFileSync(path.join(subLegitima, 'nota.txt'), 'original', 'utf8');
+      const { id } = crearSnapshotArchivos(repo, ['datos/nota.txt'], dirSnapshots);
+      fs.rmSync(subLegitima, { recursive: true, force: true });
+      fs.symlinkSync(fuera, subLegitima, tipo);
+
+      expect(() => restaurarSnapshot(id, repo, dirSnapshots)).toThrow('fuera del repositorio');
+      expect(fs.existsSync(path.join(fuera, 'nota.txt'))).toBe(false);
+    } catch (error) {
+      const codigo = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+      if (codigo === 'EPERM' || codigo === 'ENOTSUP') {
+        return;
+      }
+      throw error;
+    } finally {
+      fs.rmSync(fuera, { recursive: true, force: true });
+      fs.rmSync(dirSnapshots, { recursive: true, force: true });
+    }
+  });
+
+  it('rechaza archivo-symlink existente y roto que apuntan fuera de PROJECTS_ROOT (H1)', () => {
+    const repo = path.join(raiz, 'repo-symlink-archivo');
+    const fuera = fs.mkdtempSync(path.join(os.tmpdir(), 'abyssan-fuera-file-'));
+    fs.mkdirSync(repo, { recursive: true });
+    const objetivoExistente = path.join(fuera, 'secreto.txt');
+    fs.writeFileSync(objetivoExistente, 'confidencial', 'utf8');
+    const enlaceExistente = path.join(repo, 'fuga.txt');
+    const enlaceRoto = path.join(repo, 'fuga-rota.txt');
+
+    try {
+      fs.symlinkSync(objetivoExistente, enlaceExistente, 'file');
+      fs.symlinkSync(path.join(fuera, 'aun-no-existe.txt'), enlaceRoto, 'file');
+
+      expect(() => validarRutaArchivoEnRepositorio(repo, 'fuga.txt')).toThrow('fuera del repositorio');
+      expect(() => resolverRutaArchivoSegura(repo, 'fuga.txt')).toThrow('fuera del repositorio');
+      expect(() => validarRutaArchivoEnRepositorio(repo, 'fuga-rota.txt')).toThrow('fuera del repositorio');
+    } catch (error) {
+      const codigo = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+      if (codigo === 'EPERM' || codigo === 'ENOTSUP') {
+        return;
+      }
+      throw error;
+    } finally {
+      fs.rmSync(fuera, { recursive: true, force: true });
+    }
+  });
+
+  it('acepta archivos existentes y nuevos legítimos dentro del repositorio (H1)', async () => {
+    const repo = path.join(raiz, 'repo-legitimo');
+    fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'src', 'existente.txt'), 'ok', 'utf8');
+
+    expect(validarRutaArchivoEnRepositorio(repo, 'src/existente.txt')).toBe(
+      path.normalize('src/existente.txt')
+    );
+    expect(validarRutaArchivoEnRepositorio(repo, 'src/sub/nuevo.txt')).toBe(
+      path.normalize('src/sub/nuevo.txt')
+    );
+
+    const adapter = new SimpleGitAdapter(new InMemoryCommandLogAdapter());
+    await adapter.escribirArchivoRelativo(repo, 'src/sub/nuevo.txt', 'contenido seguro');
+    expect(fs.readFileSync(path.join(repo, 'src', 'sub', 'nuevo.txt'), 'utf8')).toBe('contenido seguro');
   });
 
   it('validarDestinoNuevo rechaza clone fuera de la raíz', () => {

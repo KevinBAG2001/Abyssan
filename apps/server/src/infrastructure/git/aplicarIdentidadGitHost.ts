@@ -25,7 +25,8 @@ export async function aplicarIdentidadGitHost(
     return false;
   }
 
-  const git = simpleGit();
+  // Solo este arranque necesita limpiar un include.path heredado del contenedor.
+  const git = simpleGit({ allowConfig: ['include.path'] });
 
   try {
     await git.raw(['config', '--global', '--unset-all', 'include.path']);

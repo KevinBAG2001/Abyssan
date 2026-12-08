@@ -1,5 +1,3 @@
-import { obtenerIdSesionCliente } from '../infrastructure/config/entornoCliente';
-
 const WS_BASE = import.meta.env.VITE_WS_URL || 'ws://localhost:3001';
 
 type RepoChangeCallback = (data: { repoPath: string; eventType: string; filePath: string }) => void;
@@ -21,10 +19,6 @@ export class WebSocketClient {
       this.socket = new WebSocket(WS_BASE);
 
       this.socket.onopen = () => {
-        const idSesion = obtenerIdSesionCliente();
-        if (idSesion) {
-          this.socket?.send(JSON.stringify({ type: 'AUTH', token: idSesion }));
-        }
         if (this.currentRepoPath) {
           this.watchRepo(this.currentRepoPath);
         }

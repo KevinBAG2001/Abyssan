@@ -25,8 +25,13 @@ function canonizarSiExiste(ruta: string): string {
   }
 }
 
-/** Ruta canónica: sigue symlinks; si el destino aún no existe, canoniza el ancestro existente. */
-export function canonizarRuta(ruta: string): string {
+const MAX_PROFUNDIDAD_SYMLINK = 40;
+
+/** Ruta canónica: sigue symlinks (incluso rotos); si el destino aún no existe, canoniza el ancestro existente. */
+export function canonizarRuta(ruta: string, profundidad = 0): string {
+  if (profundidad > MAX_PROFUNDIDAD_SYMLINK) {
+    throw new Error('Demasiados niveles de enlaces simbólicos');
+  }
   const resuelto = path.resolve(ruta);
   if (fs.existsSync(resuelto)) {
     return canonizarSiExiste(resuelto);
@@ -34,6 +39,16 @@ export function canonizarRuta(ruta: string): string {
   let actual = resuelto;
   const segmentos: string[] = [];
   while (!fs.existsSync(actual)) {
+    try {
+      const lstat = fs.lstatSync(actual);
+      if (lstat.isSymbolicLink()) {
+        const destinoEnlace = fs.readlinkSync(actual);
+        const resueltoEnlace = path.resolve(path.dirname(actual), destinoEnlace);
+        return canonizarRuta(path.resolve(resueltoEnlace, ...segmentos), profundidad + 1);
+      }
+    } catch {
+      // El segmento no existe aún; seguir subiendo hacia el ancestro existente
+    }
     const padre = path.dirname(actual);
     if (padre === actual) break;
     segmentos.unshift(path.basename(actual));
@@ -97,12 +112,26 @@ export function validarRutaArchivoEnRepositorio(repoPath: string, filePath: stri
   }
 
   const archivoResuelto = path.resolve(repoResuelto, normalizado);
-  const archivoCanon = fs.existsSync(archivoResuelto) ? canonizarRuta(archivoResuelto) : archivoResuelto;
+  const archivoCanon = canonizarRuta(archivoResuelto);
   if (!estaContenidaEnRaiz(archivoCanon, repoResuelto)) {
     throw new Error('Ruta de archivo fuera del repositorio');
   }
 
   return normalizado;
+}
+
+/**
+ * Revalida y devuelve la ruta absoluta canónica de un archivo dentro del repositorio.
+ * Debe invocarse justo antes de cualquier lectura, escritura o borrado en disco.
+ */
+export function resolverRutaArchivoSegura(repoPath: string, filePath: string): string {
+  const repoResuelto = validarRutaRepositorio(repoPath);
+  const relativo = validarRutaArchivoEnRepositorio(repoResuelto, filePath);
+  const archivoCanon = canonizarRuta(path.resolve(repoResuelto, relativo));
+  if (!estaContenidaEnRaiz(archivoCanon, repoResuelto)) {
+    throw new Error('Ruta de archivo fuera del repositorio');
+  }
+  return archivoCanon;
 }
 
 /**

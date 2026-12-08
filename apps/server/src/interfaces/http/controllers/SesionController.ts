@@ -51,7 +51,6 @@ export class SesionController {
       res,
       {
         activa: true,
-        idSesion: sesion.id,
         requiereToken: false,
         expiraEnMs: TTL_SESION_MS,
       },
