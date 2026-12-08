@@ -15,7 +15,6 @@ import {
   EntradaJournal,
   ArchivoCambioModel,
 } from '../../domain/models/GitModels.js';
-import { guardarIdSesionCliente, obtenerIdSesionCliente } from '../config/entornoCliente.js';
 
 export type InfoAmend = {
   esNuestro: boolean;
@@ -132,7 +131,6 @@ type Envelope<T> = {
 export type EstadoSesionCliente = {
   activa: boolean;
   requiereToken: boolean;
-  idSesion?: string;
   expiraEnMs?: number | null;
 };
 
@@ -156,22 +154,13 @@ function mensajeCliente(mensaje: string): string {
 }
 
 export class HttpGitApi {
-  private cabeceras(extra?: HeadersInit): Headers {
-    const headers = new Headers(extra);
-    const idSesion = obtenerIdSesionCliente();
-    if (idSesion) {
-      headers.set('Authorization', `Bearer ${idSesion}`);
-    }
-    return headers;
-  }
-
   private async pedir<T>(ruta: string, init?: RequestInit): Promise<T> {
     let res: Response;
     try {
       res = await fetch(`${API_URL_BASE}${ruta}`, {
         ...init,
         credentials: 'include',
-        headers: this.cabeceras(init?.headers),
+        headers: init?.headers,
       });
     } catch (err) {
       throw new ErrorRedApi(API_URL_BASE, err);
@@ -202,13 +191,11 @@ export class HttpGitApi {
   }
 
   async abrirSesion(token?: string): Promise<EstadoSesionCliente> {
-    const datos = await this.pedir<EstadoSesionCliente>('/api/sesion', {
+    return this.pedir<EstadoSesionCliente>('/api/sesion', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(token ? { token } : {}),
     });
-    guardarIdSesionCliente(datos.idSesion);
-    return datos;
   }
 
   private post(ruta: string, body: unknown): Promise<unknown> {

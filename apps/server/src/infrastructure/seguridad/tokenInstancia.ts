@@ -43,11 +43,7 @@ export function tokenEsValido(token?: string | null): boolean {
   return tokensIguales(token, esperado);
 }
 
-/** Instancia permanente o id de sesión de corta duración. */
-export function credencialWsValida(
-  token: string | null | undefined,
-  sesionValida: (id?: string | null) => boolean
-): boolean {
-  if (!tokenLanEsObligatorio()) return true;
-  return tokenEsValido(token) || sesionValida(token);
+/** Credencial para el mensaje AUTH de WebSocket (solo token permanente de instancia). */
+export function credencialWsValida(token?: string | null): boolean {
+  return tokenEsValido(token);
 }

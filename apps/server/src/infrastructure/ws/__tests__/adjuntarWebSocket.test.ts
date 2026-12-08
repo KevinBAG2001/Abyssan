@@ -146,6 +146,17 @@ describe('adjuntarWebSocket', () => {
     await expect.poll(() => watcher.cantidadOyentes(ruta)).toBe(1);
   });
 
+  it('en LAN AUTH con id de sesión sin cookie cierra 4401 (solo token permanente en AUTH)', async () => {
+    process.env.BIND_HOST = '0.0.0.0';
+    process.env.ABYSSAN_API_TOKEN = 'secreto-lan';
+    const sesion = crearSesion();
+
+    const ws = await conectar();
+    const cierre = esperarCierre(ws);
+    ws.send(JSON.stringify({ type: 'AUTH', token: sesion.id }));
+    expect((await cierre).codigo).toBe(4401);
+  });
+
   it('en LAN cierra 4401 si no llega AUTH a tiempo', async () => {
     process.env.BIND_HOST = '0.0.0.0';
     process.env.ABYSSAN_API_TOKEN = 'secreto-lan';
