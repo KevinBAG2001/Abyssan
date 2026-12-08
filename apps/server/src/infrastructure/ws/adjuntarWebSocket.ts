@@ -33,7 +33,7 @@ export function adjuntarWebSocket(server: http.Server, deps: DependenciasWs = {}
     let repoVigilado: string | undefined;
     let timeoutAuth: NodeJS.Timeout | undefined;
 
-    const credencialValida = (token?: string | null) => credencialWsValida(token, sesionEsValida);
+    const credencialValida = (token?: string | null) => credencialWsValida(token);
 
     const alCambio: ChangeCallback = (repoPath, eventType, filePath) => {
       if (ws.readyState === WebSocket.OPEN) {

@@ -43,7 +43,11 @@ import { construirDiffArchivoNuevo, LIMITE_DIFF_ARCHIVO_NUEVO } from './diffArch
 import { parsearNameStatus } from './parsearNameStatus.js';
 import { ejecutarEnClonTemporal } from './sandboxGit.js';
 import { extraerConflictosMergeTree } from './extraerConflictosMergeTree.js';
-import { validarHashGit, validarRutaRepositorio } from '../seguridad/validarRutaRepositorio.js';
+import {
+  resolverRutaArchivoSegura,
+  validarHashGit,
+  validarRutaRepositorio,
+} from '../seguridad/validarRutaRepositorio.js';
 import { validarRefRecuperacion } from '../seguridad/politicaRefs.js';
 
 const DIRECTORIOS_IGNORADOS = new Set([
@@ -324,7 +328,13 @@ export class SimpleGitAdapter implements IGitRepository {
 
     try {
       if (opciones?.desde && opciones?.hasta && filePath) {
-        const diff = await git.diff([`${opciones.desde}...${opciones.hasta}`, '--', filePath]);
+        const diff = await git.diff([
+          '--no-ext-diff',
+          '--no-textconv',
+          `${opciones.desde}...${opciones.hasta}`,
+          '--',
+          filePath,
+        ]);
         this.logRepository.addLog(`git diff ${opciones.desde}...${opciones.hasta} -- ${filePath}`, Date.now() - start, true);
         return diff;
       }
@@ -334,7 +344,7 @@ export class SimpleGitAdapter implements IGitRepository {
         return diffCommit;
       }
 
-      const options: string[] = [];
+      const options: string[] = ['--no-ext-diff', '--no-textconv'];
       if (staged) options.push('--cached');
       if (filePath) options.push('--', filePath);
 
@@ -360,10 +370,10 @@ export class SimpleGitAdapter implements IGitRepository {
 
   private async diffDeCommit(git: SimpleGit, hash: string, filePath: string): Promise<string> {
     try {
-      return await git.diff([`${hash}^`, hash, '--', filePath]);
+      return await git.diff(['--no-ext-diff', '--no-textconv', `${hash}^`, hash, '--', filePath]);
     } catch {
       try {
-        const contenido = await git.show([`${hash}:${filePath}`]);
+        const contenido = await git.show(['--no-ext-diff', '--no-textconv', `${hash}:${filePath}`]);
         return construirDiffArchivoNuevo(filePath, contenido);
       } catch {
         return '';
@@ -373,13 +383,30 @@ export class SimpleGitAdapter implements IGitRepository {
 
   async listarArchivosCommit(repoPath: string, hash: string): Promise<ArchivoCambioEntity[]> {
     const git = this.getGitInstance(repoPath);
-    const crudo = await git.raw(['diff-tree', '--no-commit-id', '--name-status', '-r', '-M', '--root', hash]);
+    const crudo = await git.raw([
+      'diff-tree',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--no-commit-id',
+      '--name-status',
+      '-r',
+      '-M',
+      '--root',
+      hash,
+    ]);
     return parsearNameStatus(crudo);
   }
 
   async listarArchivosEntreRefs(repoPath: string, base: string, target: string): Promise<ArchivoCambioEntity[]> {
     const git = this.getGitInstance(repoPath);
-    const crudo = await git.raw(['diff', '--name-status', '-M', `${base}...${target}`]);
+    const crudo = await git.raw([
+      'diff',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--name-status',
+      '-M',
+      `${base}...${target}`,
+    ]);
     return parsearNameStatus(crudo);
   }
 
@@ -397,7 +424,7 @@ export class SimpleGitAdapter implements IGitRepository {
     }
     if (!porcelain.startsWith('??')) return null;
 
-    const abs = path.join(repoPath, filePath);
+    const abs = resolverRutaArchivoSegura(repoPath, filePath);
     if (!fs.existsSync(abs)) return null;
     const stat = fs.statSync(abs);
     if (!stat.isFile()) return null;
@@ -562,7 +589,7 @@ export class SimpleGitAdapter implements IGitRepository {
       const status = await git.status();
       const esSinSeguimiento = status.not_added.includes(filePath);
       if (esSinSeguimiento) {
-        const full = path.join(repoPath, filePath);
+        const full = resolverRutaArchivoSegura(repoPath, filePath);
         fs.rmSync(full, { recursive: true, force: true });
         this.logRepository.addLog(`discard untracked "${filePath}"`, Date.now() - start, true);
         return;
@@ -758,10 +785,11 @@ export class SimpleGitAdapter implements IGitRepository {
   }
 
   async escribirArchivoRelativo(repoPath: string, filePath: string, contenido: string): Promise<void> {
-    const full = path.join(repoPath, filePath);
+    const full = resolverRutaArchivoSegura(repoPath, filePath);
     const dir = path.dirname(full);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(full, contenido, 'utf8');
+    const fullRevalidado = resolverRutaArchivoSegura(repoPath, filePath);
+    fs.writeFileSync(fullRevalidado, contenido, 'utf8');
   }
 
   // --- Remotos ---
@@ -849,7 +877,11 @@ export class SimpleGitAdapter implements IGitRepository {
       const behindCount = parseInt(behindStr) || 0;
       const aheadCount = parseInt(aheadStr) || 0;
 
-      const diffSummary = await git.diffSummary([`${baseBranch}...${targetBranch}`]);
+      const diffSummary = await git.diffSummary([
+        '--no-ext-diff',
+        '--no-textconv',
+        `${baseBranch}...${targetBranch}`,
+      ]);
       const formattedSummary = `${diffSummary.changed} archivos modificados, +${diffSummary.insertions} inserciones, -${diffSummary.deletions} eliminaciones`;
       const archivos = await this.listarArchivosEntreRefs(repoPath, baseBranch, targetBranch);
 
@@ -1027,13 +1059,13 @@ export class SimpleGitAdapter implements IGitRepository {
 
   // --- Conflictos ---
   async getConflictDetails(repoPath: string, filePath: string): Promise<ConflictEntity> {
-    const fullPath = path.join(repoPath, filePath);
+    const fullPath = resolverRutaArchivoSegura(repoPath, filePath);
     const rawConflict = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : '';
     const git = this.getGitInstance(repoPath);
 
     const leerEtapa = async (etapa: '1' | '2' | '3'): Promise<string> => {
       try {
-        return await git.show([`:${etapa}:${filePath}`]);
+        return await git.show(['--no-ext-diff', '--no-textconv', `:${etapa}:${filePath}`]);
       } catch {
         return '';
       }
@@ -1061,7 +1093,7 @@ export class SimpleGitAdapter implements IGitRepository {
   }
 
   async resolveConflict(repoPath: string, filePath: string, resolvedContent: string): Promise<void> {
-    const fullPath = path.join(repoPath, filePath);
+    const fullPath = resolverRutaArchivoSegura(repoPath, filePath);
     fs.writeFileSync(fullPath, resolvedContent, 'utf8');
     await this.stageFile(repoPath, filePath);
   }
@@ -1264,9 +1296,21 @@ export class SimpleGitAdapter implements IGitRepository {
     mergeBase: string,
   ): Promise<string[]> {
     try {
-      const diffNames = await git.raw(['diff', '--name-only', `${ramaActual}...${sourceBranch}`]);
+      const diffNames = await git.raw([
+        'diff',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--name-only',
+        `${ramaActual}...${sourceBranch}`,
+      ]);
       const archivosSource = new Set(diffNames.trim().split('\n').filter(Boolean));
-      const diffLocal = await git.raw(['diff', '--name-only', `${mergeBase}..${ramaActual}`]);
+      const diffLocal = await git.raw([
+        'diff',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--name-only',
+        `${mergeBase}..${ramaActual}`,
+      ]);
       const archivosLocal = new Set(diffLocal.trim().split('\n').filter(Boolean));
       return [...archivosSource].filter((f) => archivosLocal.has(f));
     } catch {
@@ -1409,7 +1453,13 @@ export class SimpleGitAdapter implements IGitRepository {
 
     let archivosAfectados: ArchivoAfectadoPreview[] = [];
     try {
-      const numstat = await git.raw(['diff', '--numstat', `${ramaActual}...${sourceBranch}`]);
+      const numstat = await git.raw([
+        'diff',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--numstat',
+        `${ramaActual}...${sourceBranch}`,
+      ]);
       const setConflictos = new Set(posiblesConflictos);
       archivosAfectados = this.parsearArchivosDeNumstat(numstat).map((a) =>
         setConflictos.has(a.path) ? { ...a, tipo: 'conflicto' as const } : a
@@ -1472,7 +1522,13 @@ export class SimpleGitAdapter implements IGitRepository {
 
     let archivosAfectados: ArchivoAfectadoPreview[] = [];
     try {
-      const numstat = await git.raw(['diff', '--numstat', `${estadoObjetivo.head}..${estadoActual.head}`]);
+      const numstat = await git.raw([
+        'diff',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--numstat',
+        `${estadoObjetivo.head}..${estadoActual.head}`,
+      ]);
       archivosAfectados = this.parsearArchivosDeNumstat(numstat);
     } catch { /* sin detalle */ }
 
@@ -1506,7 +1562,7 @@ export class SimpleGitAdapter implements IGitRepository {
 
     let archivosAfectados: ArchivoAfectadoPreview[] = [];
     try {
-      const numstat = await git.raw(['diff', '--numstat', `${hash}~1`, hash]);
+      const numstat = await git.raw(['diff', '--no-ext-diff', '--no-textconv', '--numstat', `${hash}~1`, hash]);
       archivosAfectados = this.parsearArchivosDeNumstat(numstat);
     } catch { /* sin detalle */ }
 
@@ -1517,7 +1573,7 @@ export class SimpleGitAdapter implements IGitRepository {
       for (const f of status.modified) {
         if (archivosCommit.has(f)) posiblesConflictos.push(f);
       }
-      const headDiff = await git.raw(['diff', '--name-only', 'HEAD']);
+      const headDiff = await git.raw(['diff', '--no-ext-diff', '--no-textconv', '--name-only', 'HEAD']);
       for (const f of headDiff.trim().split('\n').filter(Boolean)) {
         if (archivosCommit.has(f) && !posiblesConflictos.includes(f)) posiblesConflictos.push(f);
       }
@@ -1568,7 +1624,7 @@ export class SimpleGitAdapter implements IGitRepository {
 
     let archivosAfectados: ArchivoAfectadoPreview[] = [];
     try {
-      const numstat = await git.raw(['diff', '--numstat', `${hash}~1`, hash]);
+      const numstat = await git.raw(['diff', '--no-ext-diff', '--no-textconv', '--numstat', `${hash}~1`, hash]);
       archivosAfectados = this.parsearArchivosDeNumstat(numstat).map((a) => ({
         ...a,
         tipo: a.tipo === 'agregado' ? 'eliminado' as const
@@ -1580,7 +1636,7 @@ export class SimpleGitAdapter implements IGitRepository {
     const posiblesConflictos: string[] = [];
     try {
       const archivosRevert = new Set(archivosAfectados.map((a) => a.path));
-      const diffSinceCommit = await git.raw(['diff', '--name-only', hash, 'HEAD']);
+      const diffSinceCommit = await git.raw(['diff', '--no-ext-diff', '--no-textconv', '--name-only', hash, 'HEAD']);
       for (const f of diffSinceCommit.trim().split('\n').filter(Boolean)) {
         if (archivosRevert.has(f)) posiblesConflictos.push(f);
       }

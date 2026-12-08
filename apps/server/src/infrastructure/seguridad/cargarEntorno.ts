@@ -61,6 +61,49 @@ export function formatearMensajeFaltaProjectsRoot(rutaEnv = obtenerRutaEnvMonore
   ].join('\n');
 }
 
+export type ResultadoValidacionProjectsRoot =
+  | { valido: true; ruta: string }
+  | { valido: false; mensaje: string };
+
+/**
+ * Valida en el arranque que `PROJECTS_ROOT` no esté vacío, exista en disco y sea un directorio.
+ */
+export function validarProjectsRootArranque(
+  valor = process.env.PROJECTS_ROOT,
+  rutaEnv = obtenerRutaEnvMonorepo()
+): ResultadoValidacionProjectsRoot {
+  const recortado = valor?.trim();
+  if (!recortado) {
+    return { valido: false, mensaje: formatearMensajeFaltaProjectsRoot(rutaEnv) };
+  }
+
+  const ruta = path.resolve(recortado);
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(ruta);
+  } catch {
+    return {
+      valido: false,
+      mensaje: [
+        `[Abyssan] PROJECTS_ROOT no existe o no es accesible: ${ruta}`,
+        `Verifica el valor de PROJECTS_ROOT en ${rutaEnv} o crea el directorio antes de arrancar el servidor.`,
+      ].join('\n'),
+    };
+  }
+
+  if (!stat.isDirectory()) {
+    return {
+      valido: false,
+      mensaje: [
+        `[Abyssan] PROJECTS_ROOT debe ser un directorio, pero la ruta apunta a un archivo: ${ruta}`,
+        `Corrige PROJECTS_ROOT en ${rutaEnv} para que apunte a una carpeta existente.`,
+      ].join('\n'),
+    };
+  }
+
+  return { valido: true, ruta };
+}
+
 /**
  * Carga `.env` de la raíz del monorepo sin pisar variables ya definidas.
  */

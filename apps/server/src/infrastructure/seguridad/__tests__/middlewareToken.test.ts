@@ -45,7 +45,7 @@ describe('middlewareTokenInstancia', () => {
     expect(r.nextCalled).toBe(true);
   });
 
-  it('en LAN acepta Bearer del token permanente o cookie de sesión', () => {
+  it('en LAN acepta Bearer permanente o cookie de sesión, pero rechaza idSesion como Bearer', () => {
     process.env.BIND_HOST = '0.0.0.0';
     process.env.ABYSSAN_API_TOKEN = 'secreto-lan';
     expect(simular('Bearer secreto-lan').nextCalled).toBe(true);
@@ -54,6 +54,8 @@ describe('middlewareTokenInstancia', () => {
 
     const sesion = crearSesion();
     expect(simular(undefined, `${NOMBRE_COOKIE_SESION}=${sesion.id}`).nextCalled).toBe(true);
-    expect(simular(`Bearer ${sesion.id}`).nextCalled).toBe(true);
+    const bearerSesion = simular(`Bearer ${sesion.id}`);
+    expect(bearerSesion.nextCalled).toBe(false);
+    expect(bearerSesion.status).toBe(401);
   });
 });
