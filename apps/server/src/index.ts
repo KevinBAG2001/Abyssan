@@ -1,6 +1,6 @@
 import {
   cargarEntorno,
-  formatearMensajeFaltaProjectsRoot,
+  validarProjectsRootArranque,
 } from './infrastructure/seguridad/cargarEntorno.js';
 import express from 'express';
 import cors from 'cors';
@@ -32,8 +32,9 @@ const BIND_HOST = obtenerBindHost();
 
 validarConfiguracionToken();
 
-if (!process.env.PROJECTS_ROOT?.trim()) {
-  console.error(formatearMensajeFaltaProjectsRoot());
+const validacionProjectsRoot = validarProjectsRootArranque();
+if (!validacionProjectsRoot.valido) {
+  console.error(validacionProjectsRoot.mensaje);
   process.exit(1);
 }
 
