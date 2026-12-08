@@ -250,7 +250,7 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
   it('WebSocketClient no envía mensaje AUTH al abrir conexión (usa cookie HttpOnly del handshake)', () => {
     const enviados: string[] = [];
     const wsOriginal = globalThis.WebSocket;
-    let dispararOpen: (() => void) | null = null;
+    const estadoWs: { onopen: (() => void) | null } = { onopen: null };
 
     class WebSocketFalso {
       static readonly CONNECTING = 0;
@@ -260,7 +260,7 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
       onclose: (() => void) | null = null;
       onerror: (() => void) | null = null;
       set onopen(cb: (() => void) | null) {
-        dispararOpen = cb;
+        estadoWs.onopen = cb;
       }
       send(dato: string) {
         enviados.push(dato);
@@ -276,7 +276,7 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
       const cliente = new WebSocketClient();
       cliente.watchRepo('/proyectos/demo');
       cliente.connect();
-      dispararOpen?.();
+      estadoWs.onopen?.();
 
       const mensajes = enviados.map((m) => JSON.parse(m) as { type: string });
       expect(mensajes.some((m) => m.type === 'AUTH')).toBe(false);
