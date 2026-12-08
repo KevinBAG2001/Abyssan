@@ -48,23 +48,28 @@ describe('SesionController', () => {
     else delete process.env.ABYSSAN_API_TOKEN;
   });
 
-  it('en loopback abre sesión sin token permanente', () => {
+  it('en loopback abre sesión sin token permanente y no devuelve idSesion en el cuerpo', () => {
     delete process.env.BIND_HOST;
     delete process.env.ABYSSAN_API_TOKEN;
     const r = simular('POST');
     expect(r.status).toBe(200);
     expect(r.datos.activa).toBe(true);
+    expect('idSesion' in r.datos).toBe(false);
     expect(r.cookie).toContain('abyssan_sesion=');
     expect(r.cookie).toContain('HttpOnly');
+    expect(r.cookie).toContain('SameSite=Lax');
   });
 
-  it('en LAN exige el token de instancia y rechaza el vacío', () => {
+  it('en LAN exige el token de instancia, emite cookie HttpOnly y no expone idSesion en el cuerpo', () => {
     process.env.BIND_HOST = '0.0.0.0';
     process.env.ABYSSAN_API_TOKEN = 'secreto-lan';
     expect(simular('POST').status).toBe(401);
     const ok = simular('POST', { token: 'secreto-lan' });
     expect(ok.status).toBe(200);
-    expect(ok.datos.idSesion).toMatch(/^[a-f0-9]{64}$/);
+    expect(ok.datos.activa).toBe(true);
+    expect('idSesion' in ok.datos).toBe(false);
+    expect(ok.cookie).toMatch(/abyssan_sesion=[a-f0-9]{64}/);
+    expect(ok.cookie).toContain('HttpOnly');
   });
 
   it('rechaza un Origin ajeno', () => {

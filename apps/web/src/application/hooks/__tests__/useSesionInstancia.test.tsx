@@ -8,6 +8,7 @@ import {
   ErrorRedApi,
   httpGitApi,
 } from '../../../infrastructure/api/HttpGitApi';
+import { WebSocketClient } from '../../../services/websocket';
 
 function EscenarioSesion() {
   const sesion = useSesionInstancia();
@@ -137,12 +138,12 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
           meta: { requiereToken: true },
         }),
       )
-      // Segundo intento con token válido: 200
+      // Segundo intento con token válido: 200 (cookie HttpOnly, sin idSesion en el cuerpo)
       .mockResolvedValueOnce(
         respuestaJson(200, {
           exito: true,
           mensaje: 'Sesión abierta',
-          datos: { activa: true, idSesion: 'sesion-ok', requiereToken: false, expiraEnMs: 60000 },
+          datos: { activa: true, requiereToken: false, expiraEnMs: 60000 },
         }),
       );
     globalThis.fetch = fetchMock;
@@ -216,5 +217,72 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
       expect(screen.getByText('Servidor de Abyssan inaccesible')).toBeTruthy();
     });
     expect(screen.queryByText('Token de instancia')).toBeNull();
+  });
+
+  it('HttpGitApi usa credentials: include y no envía cabecera Authorization tras abrir sesión', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        respuestaJson(200, {
+          exito: true,
+          mensaje: 'Sesión abierta',
+          datos: { activa: true, requiereToken: false, expiraEnMs: 60000 },
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson(200, {
+          exito: true,
+          mensaje: 'ok',
+          datos: [],
+        }),
+      );
+    globalThis.fetch = fetchMock;
+
+    await httpGitApi.abrirSesion('token-lan');
+    await httpGitApi.getRepos();
+
+    const [, initRepos] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(initRepos.credentials).toBe('include');
+    const cabeceras = new Headers(initRepos.headers);
+    expect(cabeceras.get('Authorization')).toBeNull();
+  });
+
+  it('WebSocketClient no envía mensaje AUTH al abrir conexión (usa cookie HttpOnly del handshake)', () => {
+    const enviados: string[] = [];
+    const wsOriginal = globalThis.WebSocket;
+    let dispararOpen: (() => void) | null = null;
+
+    class WebSocketFalso {
+      static readonly CONNECTING = 0;
+      static readonly OPEN = 1;
+      readyState = WebSocketFalso.OPEN;
+      onmessage: ((e: { data: string }) => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set onopen(cb: (() => void) | null) {
+        dispararOpen = cb;
+      }
+      send(dato: string) {
+        enviados.push(dato);
+      }
+      close() {
+        this.readyState = 3;
+      }
+    }
+
+    globalThis.WebSocket = WebSocketFalso as unknown as typeof WebSocket;
+
+    try {
+      const cliente = new WebSocketClient();
+      cliente.watchRepo('/proyectos/demo');
+      cliente.connect();
+      dispararOpen?.();
+
+      const mensajes = enviados.map((m) => JSON.parse(m) as { type: string });
+      expect(mensajes.some((m) => m.type === 'AUTH')).toBe(false);
+      expect(mensajes).toEqual([{ type: 'WATCH_REPO', repoPath: '/proyectos/demo' }]);
+    } finally {
+      globalThis.WebSocket = wsOriginal;
+    }
   });
 });

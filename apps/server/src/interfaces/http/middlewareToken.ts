@@ -13,7 +13,7 @@ export function middlewareTokenInstancia(req: Request, res: Response, next: Next
     return;
   }
   const bearer = extraerTokenBearer(req.headers.authorization);
-  if (tokenEsValido(bearer) || sesionEsValida(bearer) || sesionEsValida(extraerCookieSesion(req.headers.cookie))) {
+  if (tokenEsValido(bearer) || sesionEsValida(extraerCookieSesion(req.headers.cookie))) {
     next();
     return;
   }
