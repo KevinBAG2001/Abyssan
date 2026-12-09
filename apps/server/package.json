@@ -12,8 +12,8 @@
     "chokidar": "^4.0.3",
     "cors": "^2.8.5",
     "express": "^4.22.3",
-    "simple-git": "^4.1.0",
-    "ws": "^8.23.0"
+    "simple-git": "^4.2.0",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
