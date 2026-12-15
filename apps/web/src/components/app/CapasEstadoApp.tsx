@@ -1,9 +1,14 @@
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { ModalErrorConexion } from '../ModalErrorConexion';
 import { ModalIdentidadGit } from '../ModalIdentidadGit';
 import { ModalSesionInstancia } from '../ModalSesionInstancia';
 import { PanelExplicacion } from '../PanelExplicacion';
 import { PanelTimeline } from '../PanelTimeline';
 import { ToastNotificacion } from './ToastNotificacion';
+import { Dialogo } from '../ui/dialogo';
+import { ModalEncabezado } from '../ui/modal-encabezado';
+import { ui } from '../../lib/diseno';
+import { cn } from '../../lib/utils';
 import type { EntradaJournal, TipoOperacionJournal } from '../../domain/models/GitModels';
 
 type ExplicacionVisible = {
@@ -15,6 +20,7 @@ type CapasEstadoAppProps = {
   toast: { message: string; type: 'success' | 'error' } | null;
   requiereToken: boolean;
   errorConexion: string | null;
+  errorServidor?: string | null;
   apiUrl: string;
   sesionLista: boolean;
   sesionCargando: boolean;
@@ -39,6 +45,7 @@ export function CapasEstadoApp({
   toast,
   requiereToken,
   errorConexion,
+  errorServidor = null,
   apiUrl,
   sesionLista,
   sesionCargando,
@@ -71,11 +78,40 @@ export function CapasEstadoApp({
         />
       ) : null}
 
+      {errorServidor && !sesionLista && !errorConexion && !requiereToken ? (
+        <Dialogo onCerrar={() => undefined} labelledBy="titulo-error-servidor" ancho="md">
+          <ModalEncabezado
+            id="titulo-error-servidor"
+            titulo="Error del servidor de Abyssan"
+            subtitulo="El API devolvió un error inesperado"
+            icono={<AlertTriangle className="w-4 h-4 text-error" />}
+          />
+          <div className="px-5 py-4 space-y-4">
+            <p className="text-code-sm text-on-surface leading-relaxed">{errorServidor}</p>
+            <p className="text-code-sm text-on-surface-variant">
+              El servidor respondió pero no pudo completar la solicitud. Revisa los registros del API e
+              inténtalo de nuevo.
+            </p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className={ui.btnPrimario}
+                disabled={sesionCargando}
+                onClick={() => void onReintentarConexion()}
+              >
+                <RefreshCw className={cn('w-3.5 h-3.5', sesionCargando && 'animate-spin')} />
+                {sesionCargando ? 'Reintentando…' : 'Reintentar'}
+              </button>
+            </div>
+          </div>
+        </Dialogo>
+      ) : null}
+
       {requiereToken && !sesionLista && !errorConexion ? (
         <ModalSesionInstancia error={sesionError} cargando={sesionCargando} onAbrir={onAbrirSesion} />
       ) : null}
 
-      {sesionCargando && !sesionLista && !requiereToken && !errorConexion ? (
+      {sesionCargando && !sesionLista && !requiereToken && !errorConexion && !errorServidor ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-void/40">
           <p className="text-code-sm text-on-surface-variant">Abriendo sesión…</p>
         </div>

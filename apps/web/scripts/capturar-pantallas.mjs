@@ -103,8 +103,13 @@ async function capturarGrafo(page) {
 }
 
 async function abrirPreviewMerge(page) {
-  const botonCompare = page.getByTitle('Comparar ramas y merge');
-  await botonCompare.click({ timeout: TIMEOUT_SPA });
+  const botonDirecto = page.getByTitle('Comparar ramas y merge');
+  if (await botonDirecto.isVisible().catch(() => false)) {
+    await botonDirecto.click({ timeout: TIMEOUT_SPA });
+  } else {
+    await page.getByRole('button', { name: 'Más acciones' }).click({ timeout: TIMEOUT_SPA });
+    await page.getByRole('menuitem', { name: /Comparar ramas/i }).click({ timeout: TIMEOUT_SPA });
+  }
 
   await page.waitForSelector('#rama-base', { timeout: TIMEOUT_SPA });
   await page.locator('#rama-base').selectOption({ label: RAMA_BASE });

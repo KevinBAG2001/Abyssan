@@ -13,12 +13,13 @@ import {
   History,
   GraduationCap,
   Command,
+  FolderPlus,
 } from 'lucide-react';
 import { GitRepoStatus } from '../../types/git';
 import { ui } from '../../lib/diseno';
 import { cn } from '../../lib/utils';
 import { GlifoAvatar, useAvatarIdentidad } from '../ui/avatares-identidad';
-import { MenuOverflowAcciones } from './MenuOverflowAcciones';
+import { MenuOverflowAcciones, type ItemMenuOverflow } from './MenuOverflowAcciones';
 
 interface AccionesRepositorioProps {
   status: GitRepoStatus | null;
@@ -36,6 +37,7 @@ interface AccionesRepositorioProps {
   onOpenCompareModal: () => void;
   onToggleConsole: () => void;
   onOpenForjas: () => void;
+  onOpenNacimiento: () => void;
   onDeshacer: () => void;
   onOpenTimeline: () => void;
   onOpenIdentidad: () => void;
@@ -60,6 +62,7 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
   onOpenCompareModal,
   onToggleConsole,
   onOpenForjas,
+  onOpenNacimiento,
   onDeshacer,
   onOpenTimeline,
   onOpenIdentidad,
@@ -69,49 +72,129 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
 }) => {
   const { avatarId } = useAvatarIdentidad();
 
-  const itemsOverflow = [
-    { id: 'compare', label: 'Comparar ramas', onClick: onOpenCompareModal, hidden: false },
-    { id: 'forjas', label: 'PRs y MRs', onClick: onOpenForjas, hidden: false },
-    { id: 'remotos', label: 'Remotos', onClick: onOpenRemoteModal, hidden: false },
-    { id: 'stash', label: 'Stash', onClick: onOpenStashModal, hidden: false },
-    { id: 'timeline', label: 'Timeline', onClick: onOpenTimeline, hidden: false },
-    { id: 'paleta', label: 'Paleta de comandos', onClick: onAbrirPaleta, hidden: false },
-    { id: 'identidad', label: 'Identidad git', onClick: onOpenIdentidad, hidden: false },
+  const itemsOverflow: ItemMenuOverflow[] = [
     {
-      id: 'aprendizaje',
-      label: modoAprendizaje ? 'Desactivar modo aprendizaje' : 'Modo aprendizaje',
-      onClick: () => onCambiarModoAprendizaje(!modoAprendizaje),
-      hidden: false,
+      id: 'paleta',
+      label: 'Paleta de comandos',
+      icon: <Command className="w-3.5 h-3.5 text-primary" />,
+      atajo: 'Ctrl+K',
+      onClick: onAbrirPaleta,
+    },
+    {
+      id: 'compare',
+      label: 'Comparar ramas y merge',
+      icon: <GitCompare className="w-3.5 h-3.5 text-secondary" />,
+      separadorAntes: true,
+      onClick: onOpenCompareModal,
+    },
+    {
+      id: 'forjas',
+      label: 'PRs y MRs (Forjas)',
+      icon: <GitPullRequest className="w-3.5 h-3.5 text-secondary" />,
+      onClick: onOpenForjas,
+    },
+    {
+      id: 'stash',
+      label: 'Stash',
+      icon: <Archive className="w-3.5 h-3.5 text-ember" />,
+      onClick: onOpenStashModal,
+    },
+    {
+      id: 'remotos',
+      label: 'Remotos',
+      icon: <Globe className="w-3.5 h-3.5 text-secondary" />,
+      onClick: onOpenRemoteModal,
+    },
+    {
+      id: 'nacimiento',
+      label: 'Clonar o inicializar repo',
+      icon: <FolderPlus className="w-3.5 h-3.5 text-primary" />,
+      onClick: onOpenNacimiento,
+    },
+    {
+      id: 'timeline',
+      label: 'Timeline de operaciones',
+      icon: <History className="w-3.5 h-3.5 text-secondary" />,
+      separadorAntes: true,
+      onClick: onOpenTimeline,
     },
     {
       id: 'deshacer',
       label: 'Deshacer última operación',
+      icon: <Undo2 className="w-3.5 h-3.5 text-on-surface-variant" />,
+      title: puedeDeshacer ? 'Deshacer última operación' : motivoDeshacer || 'Nada que deshacer',
       onClick: onDeshacer,
       disabled: loading || !puedeDeshacer,
-      hidden: false,
     },
-    { id: 'consola', label: 'Consola git', onClick: onToggleConsole, hidden: false },
-    { id: 'refresh', label: 'Recargar repositorio', onClick: onRefresh, disabled: loading, hidden: false },
+    {
+      id: 'consola',
+      label: 'Consola Git',
+      icon: <Terminal className="w-3.5 h-3.5 text-primary" />,
+      onClick: onToggleConsole,
+    },
+    {
+      id: 'refresh',
+      label: 'Recargar repositorio',
+      icon: <RefreshCw className={cn('w-3.5 h-3.5 text-on-surface-variant', loading && 'animate-spin text-primary')} />,
+      onClick: onRefresh,
+      disabled: loading,
+    },
+    {
+      id: 'identidad',
+      label: 'Identidad Git',
+      icon: (
+        <span className="size-4 overflow-hidden rounded-full ring-1 ring-primary/40">
+          <GlifoAvatar id={avatarId} className="block size-4 [&_svg]:size-full" />
+        </span>
+      ),
+      separadorAntes: true,
+      onClick: onOpenIdentidad,
+    },
+    {
+      id: 'aprendizaje',
+      label: modoAprendizaje ? 'Modo aprendizaje: activo' : 'Modo aprendizaje',
+      icon: (
+        <GraduationCap
+          className={cn('w-3.5 h-3.5', modoAprendizaje ? 'text-tertiary-fixed-dim' : 'text-on-surface-variant')}
+        />
+      ),
+      activo: modoAprendizaje,
+      onClick: () => onCambiarModoAprendizaje(!modoAprendizaje),
+    },
   ];
 
   return (
-    <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-1.5">
+    <div className="flex min-w-0 items-center justify-end gap-1.5 shrink-0">
       {status && <IndicadorSyncRemoto behind={status.behind} ahead={status.ahead} />}
 
-      <button onClick={onFetch} disabled={loading} className={cn(ui.btnSecundario, 'shrink-0 max-sm:px-2')} title="Fetch --all --prune">
-        <Download className="w-3.5 h-3.5 text-secondary" />
-        <span className="hidden xl:inline">Fetch</span>
+      <button
+        type="button"
+        onClick={onFetch}
+        disabled={loading}
+        className={cn(ui.btnSecundario, 'shrink-0 px-2.5 max-sm:px-2')}
+        title="Fetch --all --prune"
+        aria-label="Fetch"
+      >
+        <Download className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden />
+        <span className="hidden md:inline">Fetch</span>
       </button>
 
       <div className="flex shrink-0 items-center">
-        <button onClick={onPull} disabled={loading} className={cn(ui.btnSecundario, 'rounded-r-none border-r-0 max-sm:px-2')} title={`Pull (${modoPull})`}>
-          <ArrowDown className="w-3.5 h-3.5 text-secondary" />
-          <span className="hidden xl:inline">Pull</span>
+        <button
+          type="button"
+          onClick={onPull}
+          disabled={loading}
+          className={cn(ui.btnSecundario, 'rounded-r-none border-r-0 px-2.5 max-sm:px-2')}
+          title={`Pull (${modoPull})`}
+          aria-label={`Pull (${modoPull})`}
+        >
+          <ArrowDown className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden />
+          <span className="hidden md:inline">Pull</span>
         </button>
         <select
           value={modoPull}
           onChange={(e) => onCambiarModoPull(e.target.value as 'merge' | 'rebase')}
-          className="h-[30px] rounded-r border border-outline-variant bg-surface-container-high px-1 text-[12px] text-on-surface-variant focus:border-primary focus:outline-none max-sm:max-w-[4.5rem]"
+          className="h-[30px] rounded-r border border-outline-variant bg-surface-container-high px-1 text-[11px] text-on-surface-variant focus:border-primary focus:outline-none max-sm:max-w-[3.75rem]"
           title="Modo de pull"
           aria-label="Modo de pull"
         >
@@ -120,96 +203,33 @@ export const AccionesRepositorio: React.FC<AccionesRepositorioProps> = ({
         </select>
       </div>
 
-      <button onClick={onPush} disabled={loading} className={cn(ui.btnPrimario, 'shrink-0 max-sm:px-2')} title="Enviar la rama al remoto (en Docker hace falta OAuth o ABYSSAN_GITHUB_TOKEN)">
-        <ArrowUp className="w-3.5 h-3.5" />
-        <span className="hidden xl:inline">Push</span>
-      </button>
-
-      <div className="hidden h-5 w-px shrink-0 bg-outline-variant md:block" />
-
-      <button onClick={onOpenCompareModal} className={cn(ui.btnSecundario, 'hidden shrink-0 md:inline-flex')} title="Comparar ramas y merge">
-        <GitCompare className="w-3.5 h-3.5 text-secondary" />
-        <span className="hidden 2xl:inline">Comparar</span>
-      </button>
-
-      <button onClick={onOpenForjas} className={cn(ui.btnSecundario, 'hidden shrink-0 md:inline-flex')} title="PRs y MRs">
-        <GitPullRequest className="w-3.5 h-3.5 text-secondary" />
-        <span className="hidden 2xl:inline">PRs</span>
-      </button>
-
-      <button onClick={onOpenRemoteModal} className={cn(ui.btnSecundario, 'hidden shrink-0 lg:inline-flex')} title="Gestor de remotos">
-        <Globe className="w-3.5 h-3.5 text-secondary" />
-        <span className="hidden 2xl:inline">Remotos</span>
-      </button>
-
-      <button onClick={onOpenStashModal} className={cn(ui.btnSecundario, 'hidden shrink-0 lg:inline-flex')} title="Gestor de stash">
-        <Archive className="w-3.5 h-3.5 text-ember" />
-        <span className="hidden 2xl:inline">Stash</span>
-      </button>
-
-      <button onClick={onOpenIdentidad} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Identidad git" aria-label="Identidad git">
-        <span className="size-5 overflow-hidden rounded-full ring-1 ring-primary/40">
-          <GlifoAvatar id={avatarId} className="block size-5 [&_svg]:size-full" />
-        </span>
-      </button>
-
-      <button
-        onClick={() => onCambiarModoAprendizaje(!modoAprendizaje)}
-        className={cn(ui.btnIcono, 'hidden xl:inline-flex', modoAprendizaje && 'ring-1 ring-tertiary-fixed-dim bg-tertiary-fixed-dim/15')}
-        title={modoAprendizaje ? 'Modo aprendizaje: activado' : 'Modo aprendizaje: desactivado'}
-        aria-label="Alternar modo aprendizaje"
-        aria-pressed={modoAprendizaje}
-      >
-        <GraduationCap className={cn('w-3.5 h-3.5', modoAprendizaje ? 'text-tertiary-fixed-dim' : 'text-on-surface-variant')} />
-      </button>
-
-      <button onClick={onOpenTimeline} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Timeline de operaciones" aria-label="Timeline de operaciones">
-        <History className="w-3.5 h-3.5 text-secondary" />
-      </button>
-
-      <button
-        onClick={onDeshacer}
-        disabled={loading || !puedeDeshacer}
-        className={cn(ui.btnIcono, 'hidden xl:inline-flex')}
-        title={puedeDeshacer ? 'Deshacer última operación' : motivoDeshacer || 'Nada que deshacer'}
-        aria-label="Deshacer última operación"
-      >
-        <Undo2 className="w-3.5 h-3.5 text-on-surface-variant" />
-      </button>
-
-      <button onClick={onToggleConsole} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Consola de comandos git" aria-label="Consola de comandos git">
-        <Terminal className="w-3.5 h-3.5 text-primary" />
-      </button>
-
-      <button onClick={onRefresh} disabled={loading} className={cn(ui.btnIcono, 'hidden xl:inline-flex')} title="Recargar repositorio" aria-label="Recargar repositorio">
-        <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin text-primary')} />
-      </button>
-
       <button
         type="button"
-        onClick={onAbrirPaleta}
-        className={cn(ui.btnIcono, 'inline-flex xl:hidden')}
-        title="Paleta de comandos"
-        aria-label="Paleta de comandos"
+        onClick={onPush}
+        disabled={loading}
+        className={cn(ui.btnPrimario, 'shrink-0 px-3 max-sm:px-2.5')}
+        title="Enviar la rama al remoto (en Docker hace falta OAuth o ABYSSAN_GITHUB_TOKEN)"
+        aria-label="Push"
       >
-        <Command className="w-3.5 h-3.5 text-primary" />
+        <ArrowUp className="w-3.5 h-3.5 shrink-0" aria-hidden />
+        <span className="hidden sm:inline">Push</span>
       </button>
 
-      <MenuOverflowAcciones className="xl:hidden" items={itemsOverflow} />
+      <MenuOverflowAcciones items={itemsOverflow} />
     </div>
   );
 };
 
 function IndicadorSyncRemoto({ behind, ahead }: { behind: number; ahead: number }) {
   return (
-    <div className="flex shrink-0 items-center gap-1.5 rounded border border-outline-variant bg-surface-container px-1.5 py-1 text-label-md text-on-surface-variant sm:gap-2 sm:px-2">
+    <div className="hidden lg:flex shrink-0 items-center gap-1.5 rounded border border-outline-variant bg-surface-container px-2 py-1 text-label-md text-on-surface-variant whitespace-nowrap">
       <span className="flex items-center text-secondary" title="Commits por detrás del remoto">
-        <ArrowDown className="mr-0.5 w-3.5 h-3.5" />
+        <ArrowDown className="mr-0.5 w-3.5 h-3.5" aria-hidden />
         {behind}
       </span>
       <span className="text-outline-variant">|</span>
       <span className="flex items-center text-primary" title="Commits por delante del remoto">
-        <ArrowUp className="mr-0.5 w-3.5 h-3.5" />
+        <ArrowUp className="mr-0.5 w-3.5 h-3.5" aria-hidden />
         {ahead}
       </span>
     </div>

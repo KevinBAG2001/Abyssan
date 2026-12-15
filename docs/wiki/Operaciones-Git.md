@@ -16,7 +16,7 @@ Solo lectura. `GET /api/git/status`. Disponible.
 
 ## Historial (grafo)
 
-Solo lectura. `GET /api/git/commits` (límite por defecto 800). Highlight, merge-base y caminos: **planificado** (Fase 4.4).
+Solo lectura. `GET /api/git/commits` (límite por defecto 800, máximo 1000). `merge-base`, comparación de ramas y HEAD real disponibles; highlight completo de camino en modo aprendizaje: **parcial** (Fase 4.4).
 
 ## Diff
 
@@ -98,6 +98,30 @@ Solo mismo `user.email`. Remoto: `confirmarRemoto` o 409. Journal no deshacible.
 ## Identidad git, journal, forjas
 
 Identidad: `user.name` / `user.email` (local, global o `GIT_AUTHOR_*`). En Docker, Compose monta `ABYSSAN_GITCONFIG_HOST` y el arranque copia solo nombre y correo; no incluye el gitconfig entero del host. Journal persistente y deshacer de la punta. Forjas: OAuth y PR/MR; 503 si caen, Git local intacto.
+
+## Interfaz, paneles adaptables y atajos de teclado
+
+### Navegación y barra superior
+
+- La barra superior mantiene a la vista el selector de repositorio y rama actual, los contadores de sincronización con el remoto y las acciones directas **Fetch**, **Pull** (`merge` o `rebase`) y **Push**.
+- El resto de herramientas (Comparar ramas, PRs/MRs, Stash, Remotos, Clonar/inicializar, Timeline, Deshacer, Consola Git, Recargar, Identidad Git y Modo aprendizaje) vive en el menú **Más acciones**, navegable por teclado (`↑`/`↓`, `Home`/`End`, `Enter`, `Esc`).
+- La barra de secciones permite alternar entre **Historia** (grafo de commits), **Cambios** (staging + diff) y **PRs / MRs** sin acumular todo a la vez en pantallas estrechas.
+
+### Comportamiento de paneles
+
+- **Desde 1280 px de ancho (`>= 1280 px`):** el panel izquierdo (**Ramas & Tags**) y el panel derecho (**Staging**) se muestran en línea junto al grafo y pueden plegarse o desplegarse desde la barra de secciones o la cabecera de cada panel. El estado plegado se guarda en `localStorage` (`abyssan.paneles.v1`).
+- **Por debajo de 1280 px (`< 1280 px`):** ambos paneles pasan automáticamente a cajones superpuestos (*drawers*) para dejar el ancho completo al grafo. Se abren con los botones **Ramas** y **Staging** y se cierran con `Esc`, haciendo clic fuera del cajón o desde su botón de cierre.
+- **Tabla del grafo:** la columna **Mensaje de Commit** tiene prioridad de ancho; **Autor** y **Hash** se muestran según el ancho disponible del contenedor del grafo (`@container`) y permanecen accesibles en el tooltip de la fila y en la ficha/inspector del commit. Las fechas usan formato relativo corto en una línea (`hace 2 h`) con la fecha completa en `title`. Los chips de ramas se limitan con un indicador `+N` cuya lista completa aparece al pasar el mouse, y los nombres largos muestran elipsis con el nombre completo en el tooltip.
+
+### Atajos de teclado
+
+| Atajo | Acción |
+|-------|--------|
+| `Ctrl+K` / `Cmd+K` | Abrir o cerrar la paleta de comandos (búsqueda sobre todas las acciones). Alias: `Ctrl+Shift+P` / `Cmd+Shift+P`. |
+| `Ctrl+Shift+A` / `Cmd+Shift+A` | Preparar todos los cambios pendientes (`stage all`). |
+| `Ctrl+Enter` / `Cmd+Enter` | Confirmar commit cuando el foco está en el formulario de Staging. |
+| `↑` / `↓` | Mover la selección entre commits cuando el foco está en el grafo, o navegar ítems en menús y paleta. |
+| `Esc` | Cerrar la paleta de comandos, menús desplegables, modales o cajones laterales abiertos. |
 
 ## No localizado (README o plan)
 

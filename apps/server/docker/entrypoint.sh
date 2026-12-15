@@ -1,19 +1,12 @@
 #!/bin/sh
-# Arranque del API en Docker. En bind mounts Windows/macOS, .git/objects puede
-# ser 777 y sus subcarpetas XX/ 755 root:root: `git add` falla al escribir el blob.
-# Si node no puede escribir en esas fan-out, Git corre como root en el contenedor
-# (sigue acotado a PROJECTS_ROOT y al token LAN). No se hace chown del host.
+# Arranque del API en Docker (desarrollo).
+# Ajusta permisos de ABYSSAN_HOME, declara safe.directory solo sobre PROJECTS_ROOT
+# y baja siempre privilegios al usuario `node` sin quedarse como root.
 set -e
 
 raiz_git="${PROJECTS_ROOT:-/workspace/proyectos}"
+home_abyssan="${ABYSSAN_HOME:-/abyssan-home}"
 git config --system --add safe.directory "$raiz_git" >/dev/null 2>&1 || true
-
-correr_como_node() {
-  if command -v su-exec >/dev/null 2>&1; then
-    exec su-exec node "$@"
-  fi
-  exec "$@"
-}
 
 probar_escritura() {
   dir="$1"
@@ -27,54 +20,22 @@ probar_escritura() {
   return 1
 }
 
-primer_objects() {
-  raiz="$1"
-  if [ -d "$raiz/.git/objects" ]; then
-    printf '%s\n' "$raiz/.git/objects"
-    return 0
-  fi
-  found="$(find "$raiz" -mindepth 2 -maxdepth 3 -type d -path '*/.git/objects' 2>/dev/null | head -n 1)"
-  if [ -n "$found" ]; then
-    printf '%s\n' "$found"
-    return 0
-  fi
-  return 1
-}
-
-fanout_escribible_por_node() {
-  objects="$1"
-  probar_escritura "$objects" || return 1
-  for d in "$objects"/??; do
-    [ -d "$d" ] || continue
-    probar_escritura "$d" || return 1
-  done
-  return 0
-}
-
-volumen_escribible_por_node() {
-  raiz="${PROJECTS_ROOT:-/workspace/proyectos}"
-  [ -d "$raiz" ] || return 0
-  command -v su-exec >/dev/null 2>&1 || return 1
-
-  objects="$(primer_objects "$raiz" || true)"
-  if [ -n "$objects" ]; then
-    if fanout_escribible_por_node "$objects"; then
-      return 0
-    fi
-    return 1
-  fi
-  if probar_escritura "$raiz"; then
-    return 0
-  fi
-  return 1
-}
-
 if [ "$(id -u)" = "0" ]; then
-  if volumen_escribible_por_node; then
-    echo "[Abyssan] Volumen de repos escribible por node; el API baja privilegio."
-    correr_como_node "$@"
+  if ! command -v su-exec >/dev/null 2>&1; then
+    echo "[Abyssan] Error: su-exec no está disponible; se rehúsa ejecutar el API como root." >&2
+    exit 1
   fi
-  echo "[Abyssan] El volumen de repos no es escribible por node; Git corre como root en el contenedor (stage/commit/push)."
+
+  mkdir -p "$home_abyssan"
+  chown -R node:node "$home_abyssan" 2>/dev/null || true
+
+  if [ -d "$raiz_git" ]; then
+    if ! probar_escritura "$raiz_git"; then
+      echo "[Abyssan] Aviso: $raiz_git no es escribible por node; el API igualmente corre como node (ajusta permisos del volumen o usa pnpm dev:server en el host)." >&2
+    fi
+  fi
+
+  exec su-exec node "$@"
 fi
 
 exec "$@"

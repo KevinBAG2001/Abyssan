@@ -30,8 +30,8 @@ services:
       - ABYSSAN_GITLAB_TOKEN=${ABYSSAN_GITLAB_TOKEN:-}
       - VITE_API_URL=http://localhost:3001
     volumes:
-      # RW a propósito: stage/commit/push escriben en .git. Si el UID del host
-      # no coincide con node, el entrypoint corre Git como root en el contenedor.
+      # RW a propósito: stage/commit/push escriben en .git. El entrypoint ajusta
+      # permisos de ABYSSAN_HOME y siempre baja privilegios al usuario node.
       # Por defecto solo este checkout. Para varios repos: ABYSSAN_PROJECTS_HOST en .env
       - ${ABYSSAN_PROJECTS_HOST:-.}:/workspace/proyectos
       - ./apps/server/src:/app/apps/server/src

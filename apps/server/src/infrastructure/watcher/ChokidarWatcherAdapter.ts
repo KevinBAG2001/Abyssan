@@ -25,7 +25,7 @@ export class ChokidarWatcherAdapter {
 
     const watcher = chokidar.watch(repoPath, {
       ignored: [
-        /(^|[\/\\])\../,
+        /(^|[/\\])\../,
         '**/node_modules/**',
         '**/.git/objects/**',
         '**/.git/logs/**',

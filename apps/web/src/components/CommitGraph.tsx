@@ -3,8 +3,9 @@
 // Lanes y semántica viven en funciones puras; aquí solo se pintan.
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { GitCommit } from '../types/git';
-import { ChipRama } from './ui/chip-rama';
+import { GrupoChipsRamas, type ItemChipRama } from './ui/chip-rama';
 import { cn } from '../lib/utils';
+import { formatearFechaCompleta, formatearFechaRelativa } from '../lib/fecha-relativa';
 import {
   aristasQueCruzanVentana,
   asignarLanes,
@@ -267,8 +268,8 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   const [foco, setFoco] = useState<GitCommit | null>(null);
 
   const ROW_HEIGHT = ALTURAS[densidad];
-  const COL_WIDTH = 22;
-  const GRAPH_OFFSET_X = 22;
+  const COL_WIDTH = 18;
+  const GRAPH_OFFSET_X = 14;
 
   const bases = useBasesDelGrafo(
     selectedRepo,
@@ -286,7 +287,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
     for (const commit of processedGraph) {
       if (commit.column > max) max = commit.column;
     }
-    return Math.max(180, GRAPH_OFFSET_X + (max + 2) * COL_WIDTH);
+    return Math.min(200, Math.max(72, GRAPH_OFFSET_X + (max + 1) * COL_WIDTH + 12));
   }, [processedGraph]);
 
   const semantica = useMemo(
@@ -392,11 +393,11 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   const ramasVisibles = useMemo(() => {
     const set = new Set<string>();
     if (currentBranch) set.add(currentBranch);
-    for (const c of commits.slice(0, 12)) {
+    for (const c of commits.slice(0, 20)) {
       c.branches?.forEach((b) => set.add(b));
-      if (set.size >= 4) break;
+      if (set.size >= 8) break;
     }
-    return [...set].slice(0, 4);
+    return [...set];
   }, [commits, currentBranch]);
 
   const {
@@ -432,7 +433,10 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
   });
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-surface-container-lowest overflow-hidden min-w-0">
+    <div
+      data-testid="commit-graph"
+      className="@container flex-1 flex flex-col h-full bg-surface-container-lowest overflow-hidden min-w-0"
+    >
       <BarraSuperiorGrafo
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
@@ -479,18 +483,23 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
         />
       ) : null}
 
-      <div className="h-8 bg-surface-container border-b border-outline-variant px-4 flex items-center text-label-caps text-on-surface-variant select-none shrink-0 min-w-0">
+      <div className="h-8 bg-surface-container border-b border-outline-variant px-3 sm:px-4 flex items-center gap-2 text-label-caps text-on-surface-variant select-none shrink-0 min-w-0">
         <div
-          className="shrink-0"
+          className="shrink-0 truncate"
           style={{ width: anchoGrafo }}
           title="Línea continua: primer padre. Línea punteada: merge."
         >
-          Grafo / Ramas
+          {anchoGrafo >= 110 ? 'Grafo / Ramas' : 'Grafo'}
         </div>
-        <div className="flex-1 truncate">Mensaje de Commit</div>
-        <div className="w-36 shrink-0 hidden md:block">Autor</div>
-        <div className="w-28 shrink-0 hidden lg:block">Fecha</div>
-        <div className="w-20 shrink-0 text-right font-mono">Hash</div>
+        <div
+          data-testid="columna-mensaje-header"
+          className="flex-1 min-w-[140px] truncate"
+        >
+          Mensaje de Commit
+        </div>
+        <div className="w-32 shrink-0 hidden @[780px]:block truncate">Autor</div>
+        <div className="w-28 shrink-0 hidden @[460px]:block text-right whitespace-nowrap">Fecha</div>
+        <div className="w-[4.75rem] shrink-0 hidden @[920px]:block text-right font-mono">Hash</div>
       </div>
 
       <div
@@ -499,7 +508,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({
         tabIndex={0}
         aria-label="Grafo de commits. Flechas arriba y abajo mueven la selección."
         aria-describedby="semantica-grafo"
-        className="flex-1 overflow-y-auto overflow-x-auto relative focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+        className="flex-1 overflow-y-auto overflow-x-hidden relative focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
         onScroll={onScroll}
         onKeyDown={onTeclado}
         onMouseLeave={() => onEnfocar(null)}
@@ -727,9 +736,9 @@ const GrafoVirtualizado = memo(function GrafoVirtualizado({
   );
 
   return (
-    <div className="relative" style={{ height: `${processedGraph.length * ROW_HEIGHT}px`, minWidth: `${Math.max(anchoGrafo + 320, 480)}px` }}>
+    <div className="relative w-full min-w-0" style={{ height: `${processedGraph.length * ROW_HEIGHT}px` }}>
       <svg
-        className="absolute top-0 left-4 pointer-events-none"
+        className="absolute top-0 left-3 sm:left-4 pointer-events-none"
         style={{ width: `${anchoGrafo}px`, height: `${processedGraph.length * ROW_HEIGHT}px` }}
       >
         {aristas.map((arista) => {
@@ -802,9 +811,20 @@ function InsigniasFila({
   commit: CommitConLane;
   nombresRemotos: string[];
 }) {
+  const chips: ItemChipRama[] = [];
+  if (marcas.head) chips.push({ nombre: 'HEAD', tipo: 'head' });
+  const ramasLocales: string[] = [];
+  const ramasRemotas: string[] = [];
+  for (const nombre of commit.branches ?? []) {
+    if (esRefRemota(nombre, nombresRemotos)) ramasRemotas.push(nombre);
+    else ramasLocales.push(nombre);
+  }
+  for (const nombre of ramasLocales) chips.push({ nombre, tipo: 'rama' });
+  for (const nombre of commit.tags ?? []) chips.push({ nombre, tipo: 'tag' });
+  for (const nombre of ramasRemotas) chips.push({ nombre, tipo: 'remota' });
+
   return (
     <>
-      {marcas.head ? <ChipRama nombre="HEAD" tipo="head" /> : null}
       {marcas.base ? (
         <span title="Merge-base" className="px-1 py-0.5 rounded text-[10px] font-bold bg-gold/20 text-gold border border-gold/40 shrink-0">
           BASE
@@ -830,12 +850,7 @@ function InsigniasFila({
           REC
         </span>
       ) : null}
-      {commit.branches?.map((nombre) => (
-        <ChipRama key={nombre} nombre={nombre} tipo={esRefRemota(nombre, nombresRemotos) ? 'remota' : 'rama'} />
-      ))}
-      {commit.tags?.map((nombre) => (
-        <ChipRama key={nombre} nombre={nombre} tipo="tag" />
-      ))}
+      {chips.length > 0 && <GrupoChipsRamas items={chips} maxVisibles={2} maxCaracteres={18} />}
     </>
   );
 }
@@ -890,12 +905,23 @@ const FilaCommit = memo(function FilaCommit({
     .filter(Boolean)
     .join('. ');
 
+  const fechaRelativa = formatearFechaRelativa(commit.date);
+  const fechaCompleta = formatearFechaCompleta(commit.date);
+  const tooltipFila = [
+    `${commit.shortHash} · ${commit.authorName}`,
+    fechaCompleta || null,
+    commit.message,
+  ]
+    .filter(Boolean)
+    .join(' — ');
+
   return (
     <button
       type="button"
       data-commit={commit.hash}
       aria-label={etiqueta}
       aria-current={marcas.head ? 'true' : undefined}
+      title={tooltipFila}
       onClick={() => onSelectCommit(commit)}
       onMouseEnter={() => onEnfocar(commit.hash)}
       onFocus={() => onEnfocar(commit.hash)}
@@ -905,7 +931,7 @@ const FilaCommit = memo(function FilaCommit({
       }}
       style={{ top: `${index * ROW_HEIGHT}px`, height: `${ROW_HEIGHT}px` }}
       className={cn(
-        'group absolute left-0 right-0 px-4 flex items-center text-label-md cursor-pointer border-b border-outline-variant/30 text-left w-full transition-colors motion-reduce:transition-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+        'group absolute left-0 right-0 px-3 sm:px-4 flex items-center gap-2 text-label-md cursor-pointer border-b border-outline-variant/30 text-left w-full transition-colors motion-reduce:transition-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
         claseSuperficieFila(isSelected, isCompareB, marcas),
         atenuado ? 'opacity-25' : null,
       )}
@@ -913,7 +939,7 @@ const FilaCommit = memo(function FilaCommit({
       <div className="shrink-0 relative h-full" style={{ width: anchoGrafo }}>
         <div
           className={cn(
-            'absolute w-3.5 h-3.5 rounded-full border-2 border-surface-container-lowest transform -translate-x-1/2 -translate-y-1/2',
+            'absolute w-3 h-3 rounded-full border-2 border-surface-container-lowest transform -translate-x-1/2 -translate-y-1/2',
             claseAnillo(marcas, isCompareB),
           )}
           style={{
@@ -923,25 +949,35 @@ const FilaCommit = memo(function FilaCommit({
           }}
         />
       </div>
-      <div className="flex-1 flex items-center gap-1.5 truncate pr-4 min-w-0">
+      <div
+        data-testid="commit-mensaje"
+        className="flex-1 flex items-center gap-1.5 min-w-[140px] overflow-hidden"
+      >
         <InsigniasFila marcas={marcas} commit={commit} nombresRemotos={nombresRemotos} />
-        <span className="truncate font-medium text-on-surface">{commit.message}</span>
+        <span className="truncate font-medium text-on-surface min-w-0 flex-1">{commit.message}</span>
       </div>
-      <div className="w-36 shrink-0 hidden md:flex items-center space-x-1.5 text-on-surface-variant truncate">
-        <div className="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center text-[9px] font-bold text-on-surface-variant">
+      <div
+        title={commit.authorName}
+        className="w-32 shrink-0 hidden @[780px]:flex items-center gap-1.5 text-on-surface-variant truncate"
+      >
+        <div className="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center text-[9px] font-bold text-on-surface-variant shrink-0">
           {commit.authorName.charAt(0).toUpperCase()}
         </div>
         <span className="truncate">{commit.authorName}</span>
       </div>
-      <div className="w-28 shrink-0 hidden lg:block text-on-surface-variant text-code-sm">
-        {new Date(commit.date).toLocaleDateString(undefined, {
-          month: 'short',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}
+      <div
+        data-testid="commit-fecha"
+        title={fechaCompleta || commit.date}
+        className="w-28 shrink-0 hidden @[460px]:block text-right text-on-surface-variant text-code-sm whitespace-nowrap truncate"
+      >
+        {fechaRelativa}
       </div>
-      <div className="hidden shrink-0 text-right font-mono text-code-sm text-on-surface-variant xl:block w-20">{commit.shortHash}</div>
+      <div
+        title={commit.hash}
+        className="hidden shrink-0 text-right font-mono text-code-sm text-on-surface-variant @[920px]:block w-[4.75rem]"
+      >
+        {commit.shortHash}
+      </div>
     </button>
   );
 });
