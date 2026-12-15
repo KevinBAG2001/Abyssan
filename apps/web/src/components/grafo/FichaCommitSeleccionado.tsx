@@ -3,6 +3,7 @@ import type { FamiliaCommit, MarcasCommit } from '../../lib/semantica-grafo';
 import { textoMarcas, textoRelacion, type RelacionHead } from '../../lib/semantica-grafo';
 import { ChipRama } from '../ui/chip-rama';
 import { esRefRemota } from '../../lib/grafo-utils';
+import { formatearFechaCompleta, formatearFechaRelativa } from '../../lib/fecha-relativa';
 
 type FichaCommitSeleccionadoProps = {
   commit: GitCommit;
@@ -13,18 +14,6 @@ type FichaCommitSeleccionadoProps = {
   nombresRemotos: string[];
   onElegir: (hash: string) => void;
 };
-
-function fechaCorta(iso: string): string {
-  if (!iso) return '—';
-  const fecha = new Date(iso);
-  if (Number.isNaN(fecha.getTime())) return iso;
-  return fecha.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 function BotonFamiliar({
   hash,
@@ -83,7 +72,10 @@ export function FichaCommitSeleccionado({
       </div>
       <p className="text-code-sm text-on-surface-variant truncate">
         {commit.authorName || 'Autor desconocido'}
-        {commit.authorEmail ? ` · ${commit.authorEmail}` : ''} · {fechaCorta(commit.date)}
+        {commit.authorEmail ? ` · ${commit.authorEmail}` : ''} ·{' '}
+        <span title={formatearFechaCompleta(commit.date) || commit.date}>
+          {formatearFechaRelativa(commit.date)}
+        </span>
       </p>
       <p className="text-code-sm text-on-surface-variant">{textoRelacion(relacion)}</p>
       {marcasTexto ? <p className="text-code-sm text-on-surface">{marcasTexto}</p> : null}

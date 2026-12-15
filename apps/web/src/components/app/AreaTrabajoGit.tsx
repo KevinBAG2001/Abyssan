@@ -1,12 +1,21 @@
-import { useEffect, useState } from 'react';
+import { FileDiff, GitPullRequest } from 'lucide-react';
 import { Sidebar } from '../Sidebar';
 import { CommitGraph } from '../CommitGraph';
 import { StagingPanel } from '../StagingPanel';
 import { DiffViewer } from '../DiffViewer';
 import { ConflictResolver } from '../ConflictResolver';
-import type { GitBranch, GitCommit, GitConflictData, GitFileStatus, GitRepoStatus, GitTag } from '../../types/git';
+import { ContenidoForjas } from '../ContenidoForjas';
+import { BarraSeccionesTrabajo, type SeccionPrincipal } from './BarraSeccionesTrabajo';
+import type {
+  GitBranch,
+  GitCommit,
+  GitConflictData,
+  GitFileStatus,
+  GitRepoStatus,
+  GitTag,
+} from '../../types/git';
 import type { InteligenciaGrafo } from '../../lib/semantica-grafo';
-import { BarraNavegacionMovil, type PanelMovil } from './BarraNavegacionMovil';
+import type { TipoPanelLateral } from '../../lib/estado-paneles';
 
 const REMOTOS_VACIOS: string[] = [];
 
@@ -26,6 +35,16 @@ type AreaTrabajoGitProps = {
   ramaInspeccionada?: string | null;
   nombresRemotos?: string[];
   inteligenciaGrafo?: InteligenciaGrafo;
+  seccionActiva: SeccionPrincipal;
+  onCambiarSeccion: (seccion: SeccionPrincipal) => void;
+  modoDrawer: boolean;
+  drawerAbierto: TipoPanelLateral | null;
+  izquierdoVisible: boolean;
+  derechoVisible: boolean;
+  onAlternarIzquierdo: () => void;
+  onAlternarDerecho: () => void;
+  onCerrarDrawers: () => void;
+  onAbrirPaleta: () => void;
   onCheckout: (target: string) => void;
   onInspectarRama: (branch: GitBranch) => void;
   onCreateBranch: (name: string) => void;
@@ -47,6 +66,9 @@ type AreaTrabajoGitProps = {
   onCerrarDiff: () => void;
   onCancelarConflicto: () => void;
   onResolveConflict: (content: string) => void;
+  onErrorForja: (mensaje: string) => void;
+  onExitoForja: (mensaje: string) => void;
+  onCheckoutForjaHecho: () => void;
 };
 
 export function AreaTrabajoGit(props: AreaTrabajoGitProps) {
@@ -66,6 +88,16 @@ export function AreaTrabajoGit(props: AreaTrabajoGitProps) {
     ramaInspeccionada = null,
     nombresRemotos = REMOTOS_VACIOS,
     inteligenciaGrafo,
+    seccionActiva,
+    onCambiarSeccion,
+    modoDrawer,
+    drawerAbierto,
+    izquierdoVisible,
+    derechoVisible,
+    onAlternarIzquierdo,
+    onAlternarDerecho,
+    onCerrarDrawers,
+    onAbrirPaleta,
     onCheckout,
     onInspectarRama,
     onCreateBranch,
@@ -87,123 +119,190 @@ export function AreaTrabajoGit(props: AreaTrabajoGitProps) {
     onCerrarDiff,
     onCancelarConflicto,
     onResolveConflict,
+    onErrorForja,
+    onExitoForja,
+    onCheckoutForjaHecho,
   } = props;
 
-  const [panelMovil, setPanelMovil] = useState<PanelMovil>('historial');
+  const totalCambios = status?.files.length ?? 0;
 
-  useEffect(() => {
-    if (selectedFile || conflictData) setPanelMovil('historial');
-  }, [selectedFile, conflictData]);
+  const handleInspectarRama = (branch: GitBranch) => {
+    onInspectarRama(branch);
+    if (modoDrawer) onCerrarDrawers();
+  };
 
-  const sidebar = (
-    <Sidebar
-      branches={branches}
-      tags={tags}
-      currentBranch={ramaActual}
-      loading={loading}
-      headDesvinculado={headDesvinculado}
-      ramaInspeccionada={ramaInspeccionada}
-      onCheckout={onCheckout}
-      onInspectarRama={onInspectarRama}
-      onCreateBranch={onCreateBranch}
-      onCreateTag={onCreateTag}
-      onDeleteBranch={onDeleteBranch}
-      onRenameBranch={onRenameBranch}
-    />
-  );
+  const handleCheckoutDesdeSidebar = (target: string) => {
+    onCheckout(target);
+    if (modoDrawer) onCerrarDrawers();
+  };
 
-  const staging = (
-    <StagingPanel
-      status={status}
-      selectedFile={selectedFile}
-      loading={loading}
-      onSelectFile={onSelectFile}
-      onStageFile={onStageFile}
-      onStageAll={onStageAll}
-      onUnstageFile={onUnstageFile}
-      onCommit={onCommit}
-      onOpenConflictResolver={onOpenConflictResolver}
-      onDiscardFile={onDiscardFile}
-      onAbortMerge={onAbortMerge}
-      onContinuarMerge={onContinuarMerge}
-      onAmend={onAmend}
-    />
-  );
+  const handleSelectFileDesdePanel = (file: GitFileStatus) => {
+    onSelectFile(file);
+    if (modoDrawer) onCerrarDrawers();
+  };
 
-  const mainProps = {
-    conflictData,
+  const handleConflictDesdePanel = (path: string) => {
+    onOpenConflictResolver(path);
+    if (modoDrawer) onCerrarDrawers();
+  };
+
+  const sidebarProps = {
+    branches,
+    tags,
+    currentBranch: ramaActual,
     loading,
+    headDesvinculado,
+    ramaInspeccionada,
+    onCheckout: handleCheckoutDesdeSidebar,
+    onInspectarRama: handleInspectarRama,
+    onCreateBranch,
+    onCreateTag,
+    onDeleteBranch,
+    onRenameBranch,
+  };
+
+  const stagingProps = {
     status,
     selectedFile,
-    currentDiff,
-    onCerrarDiff,
-    onResolveConflict,
-    onCancelarConflicto,
+    loading,
+    onSelectFile: handleSelectFileDesdePanel,
+    onStageFile,
+    onStageAll,
+    onUnstageFile,
+    onCommit,
+    onOpenConflictResolver: handleConflictDesdePanel,
+    onDiscardFile,
     onAbortMerge,
-    commits,
-    selectedCommit,
-    ramaActual,
-    selectedRepo,
-    nombresRemotos,
-    inteligenciaGrafo,
-    onSelectCommit,
-    onContextMenu,
+    onContinuarMerge,
+    onAmend,
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="hidden min-h-0 flex-1 overflow-hidden lg:grid lg:grid-cols-[minmax(200px,260px)_minmax(0,1fr)_minmax(240px,320px)]">
-        {sidebar}
-        <PanelPrincipal {...mainProps} />
-        {staging}
-      </div>
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      {selectedRepo && (
+        <BarraSeccionesTrabajo
+          seccionActiva={seccionActiva}
+          onCambiarSeccion={(seccion) => {
+            onCambiarSeccion(seccion);
+            if (modoDrawer) onCerrarDrawers();
+          }}
+          totalCambios={totalCambios}
+          modoDrawer={modoDrawer}
+          izquierdoVisible={izquierdoVisible}
+          derechoVisible={derechoVisible}
+          onAlternarIzquierdo={onAlternarIzquierdo}
+          onAlternarDerecho={onAlternarDerecho}
+          onAbrirPaleta={onAbrirPaleta}
+        />
+      )}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:hidden">
-        {panelMovil === 'ramas' && (
-          <Sidebar
-            {...{
-              branches,
-              tags,
-              currentBranch: ramaActual,
-              loading,
-              headDesvinculado,
-              ramaInspeccionada,
-              onCheckout,
-              onInspectarRama,
-              onCreateBranch,
-              onCreateTag,
-              onDeleteBranch,
-              onRenameBranch,
-            }}
-            className="!w-full !max-w-none flex-1 border-r-0"
-          />
+      <div className="relative flex min-h-0 flex-1 overflow-hidden min-w-0">
+        {!modoDrawer && izquierdoVisible && (
+          <div
+            id="panel-ramas-lateral"
+            className="w-[236px] 2xl:w-[260px] shrink-0 h-full min-h-0 overflow-hidden"
+          >
+            <Sidebar {...sidebarProps} onCerrar={onAlternarIzquierdo} />
+          </div>
         )}
-        {panelMovil === 'historial' && <PanelPrincipal {...mainProps} />}
-        {panelMovil === 'cambios' && (
-          <StagingPanel
-            status={status}
-            selectedFile={selectedFile}
-            loading={loading}
-            onSelectFile={onSelectFile}
-            onStageFile={onStageFile}
-            onStageAll={onStageAll}
-            onUnstageFile={onUnstageFile}
-            onCommit={onCommit}
-            onOpenConflictResolver={onOpenConflictResolver}
-            onDiscardFile={onDiscardFile}
-            onAbortMerge={onAbortMerge}
-            onContinuarMerge={onContinuarMerge}
-            onAmend={onAmend}
-            className="!w-full !max-w-none flex-1 border-l-0"
-          />
+
+        <main
+          data-testid="abyssan-main"
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-container-lowest"
+        >
+          {seccionActiva === 'historia' && (
+            <VistaHistoria
+              conflictData={conflictData}
+              loading={loading}
+              status={status}
+              selectedFile={selectedFile}
+              currentDiff={currentDiff}
+              onCerrarDiff={onCerrarDiff}
+              onResolveConflict={onResolveConflict}
+              onCancelarConflicto={onCancelarConflicto}
+              onAbortMerge={onAbortMerge}
+              commits={commits}
+              selectedCommit={selectedCommit}
+              ramaActual={ramaActual}
+              selectedRepo={selectedRepo}
+              nombresRemotos={nombresRemotos}
+              inteligenciaGrafo={inteligenciaGrafo}
+              onSelectCommit={onSelectCommit}
+              onContextMenu={onContextMenu}
+            />
+          )}
+
+          {seccionActiva === 'cambios' && (
+            <VistaCambios
+              stagingProps={stagingProps}
+              conflictData={conflictData}
+              selectedFile={selectedFile}
+              currentDiff={currentDiff}
+              loading={loading}
+              isMerging={status?.isMerging}
+              onCerrarDiff={onCerrarDiff}
+              onResolveConflict={onResolveConflict}
+              onCancelarConflicto={onCancelarConflicto}
+              onAbortMerge={onAbortMerge}
+            />
+          )}
+
+          {seccionActiva === 'forjas' && (
+            <VistaForjas
+              selectedRepo={selectedRepo}
+              ramaActual={ramaActual}
+              branches={branches}
+              onError={onErrorForja}
+              onExito={onExitoForja}
+              onCheckoutHecho={onCheckoutForjaHecho}
+            />
+          )}
+        </main>
+
+        {!modoDrawer && seccionActiva === 'historia' && derechoVisible && (
+          <div
+            id="panel-staging-lateral"
+            className="w-[300px] 2xl:w-[320px] shrink-0 h-full min-h-0 overflow-hidden"
+          >
+            <StagingPanel {...stagingProps} onCerrar={onAlternarDerecho} />
+          </div>
         )}
-        <BarraNavegacionMovil activo={panelMovil} onCambiar={setPanelMovil} />
+
+        {modoDrawer && drawerAbierto && (
+          <div className="fixed inset-0 z-40 flex" role="presentation">
+            <button
+              type="button"
+              data-testid="drawer-backdrop"
+              aria-label="Cerrar panel lateral"
+              onClick={onCerrarDrawers}
+              className="fixed inset-0 bg-void/65 backdrop-blur-[1px] cursor-default"
+            />
+            {drawerAbierto === 'izquierdo' && (
+              <div
+                id="panel-ramas-lateral"
+                data-testid="drawer-ramas"
+                className="relative z-10 h-full w-[min(19rem,86vw)] shadow-2xl"
+              >
+                <Sidebar {...sidebarProps} esDrawer onCerrar={onCerrarDrawers} />
+              </div>
+            )}
+            {drawerAbierto === 'derecho' && seccionActiva === 'historia' && (
+              <div
+                id="panel-staging-lateral"
+                data-testid="drawer-staging"
+                className="relative z-10 ml-auto h-full w-[min(22rem,90vw)] shadow-2xl"
+              >
+                <StagingPanel {...stagingProps} esDrawer onCerrar={onCerrarDrawers} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-type PanelPrincipalProps = {
+type VistaHistoriaProps = {
   conflictData: GitConflictData | null;
   loading: boolean;
   status: GitRepoStatus | null;
@@ -223,7 +322,7 @@ type PanelPrincipalProps = {
   onContextMenu: (commit: GitCommit, position: { x: number; y: number }) => void;
 };
 
-function PanelPrincipal({
+function VistaHistoria({
   conflictData,
   loading,
   status,
@@ -241,48 +340,169 @@ function PanelPrincipal({
   inteligenciaGrafo,
   onSelectCommit,
   onContextMenu,
-}: PanelPrincipalProps) {
-  return (
-    <main
-      data-testid="abyssan-main"
-      className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-container-lowest"
-    >
-      {conflictData ? (
-        <ConflictResolver
-          key={conflictData.filePath}
-          conflictData={conflictData}
-          loading={loading}
-          isMerging={status?.isMerging}
-          onResolve={onResolveConflict}
-          onCancel={onCancelarConflicto}
-          onAbortMerge={onAbortMerge}
-        />
-      ) : selectedFile ? (
-        <div className="flex h-full min-w-0 flex-1 flex-col">
-          <div className="flex h-8 shrink-0 items-center justify-between border-b border-outline-variant bg-surface-container px-3 text-code-sm sm:px-4">
-            <span className="truncate text-on-surface-variant">Inspeccionando archivo</span>
-            <button
-              type="button"
-              onClick={onCerrarDiff}
-              className="ml-2 shrink-0 text-code-sm text-primary hover:underline"
-            >
-              Volver al grafo
-            </button>
-          </div>
-          <DiffViewer diff={currentDiff} filePath={selectedFile.path} isStaged={selectedFile.staged} />
+}: VistaHistoriaProps) {
+  if (conflictData) {
+    return (
+      <ConflictResolver
+        key={conflictData.filePath}
+        conflictData={conflictData}
+        loading={loading}
+        isMerging={status?.isMerging}
+        onResolve={onResolveConflict}
+        onCancel={onCancelarConflicto}
+        onAbortMerge={onAbortMerge}
+      />
+    );
+  }
+
+  if (selectedFile) {
+    return (
+      <div className="flex h-full min-w-0 flex-1 flex-col">
+        <div className="flex h-8 shrink-0 items-center justify-between border-b border-outline-variant bg-surface-container px-3 text-code-sm sm:px-4">
+          <span className="truncate text-on-surface-variant">Inspeccionando archivo</span>
+          <button
+            type="button"
+            onClick={onCerrarDiff}
+            className="ml-2 shrink-0 text-code-sm text-primary hover:underline"
+          >
+            Volver al grafo
+          </button>
         </div>
-      ) : (
-        <CommitGraph
-          commits={commits}
-          selectedCommit={selectedCommit}
-          currentBranch={ramaActual}
-          selectedRepo={selectedRepo}
-          nombresRemotos={nombresRemotos}
-          inteligencia={inteligenciaGrafo}
-          onSelectCommit={onSelectCommit}
-          onContextMenu={onContextMenu}
-        />
-      )}
-    </main>
+        <DiffViewer diff={currentDiff} filePath={selectedFile.path} isStaged={selectedFile.staged} />
+      </div>
+    );
+  }
+
+  return (
+    <CommitGraph
+      commits={commits}
+      selectedCommit={selectedCommit}
+      currentBranch={ramaActual}
+      selectedRepo={selectedRepo}
+      nombresRemotos={nombresRemotos}
+      inteligencia={inteligenciaGrafo}
+      onSelectCommit={onSelectCommit}
+      onContextMenu={onContextMenu}
+    />
+  );
+}
+
+function VistaCambios({
+  stagingProps,
+  conflictData,
+  selectedFile,
+  currentDiff,
+  loading,
+  isMerging,
+  onCerrarDiff,
+  onResolveConflict,
+  onCancelarConflicto,
+  onAbortMerge,
+}: {
+  stagingProps: React.ComponentProps<typeof StagingPanel>;
+  conflictData: GitConflictData | null;
+  selectedFile: GitFileStatus | null;
+  currentDiff: string;
+  loading: boolean;
+  isMerging?: boolean;
+  onCerrarDiff: () => void;
+  onResolveConflict: (content: string) => void;
+  onCancelarConflicto: () => void;
+  onAbortMerge: () => void;
+}) {
+  const tieneVisor = Boolean(conflictData || selectedFile);
+
+  const visor = conflictData ? (
+    <ConflictResolver
+      key={conflictData.filePath}
+      conflictData={conflictData}
+      loading={loading}
+      isMerging={isMerging}
+      onResolve={onResolveConflict}
+      onCancel={onCancelarConflicto}
+      onAbortMerge={onAbortMerge}
+    />
+  ) : selectedFile ? (
+    <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-outline-variant bg-surface-container px-3 text-code-sm sm:px-4">
+        <span className="truncate font-mono text-on-surface-variant">{selectedFile.path}</span>
+        <button
+          type="button"
+          onClick={onCerrarDiff}
+          className="ml-2 shrink-0 text-code-sm text-primary hover:underline"
+        >
+          Cerrar diff
+        </button>
+      </div>
+      <DiffViewer diff={currentDiff} filePath={selectedFile.path} isStaged={selectedFile.staged} />
+    </div>
+  ) : (
+    <div className="flex h-full flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-on-surface-variant">
+      <FileDiff className="w-7 h-7 text-outline" aria-hidden />
+      <p className="text-label-md text-on-surface">Selecciona un archivo para ver su diff</p>
+      <p className="text-code-sm text-on-surface-variant/70 max-w-xs">
+        Prepara cambios y confirma el commit desde el panel de la izquierda.
+      </p>
+    </div>
+  );
+
+  return (
+    <div data-testid="vista-cambios" className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
+      <div className="hidden lg:flex flex-1 min-h-0 min-w-0 overflow-hidden">
+        <div className="w-[340px] xl:w-[380px] shrink-0 h-full min-h-0 border-r border-outline-variant">
+          <StagingPanel {...stagingProps} className="border-l-0" />
+        </div>
+        <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">{visor}</div>
+      </div>
+
+      <div className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden lg:hidden">
+        {tieneVisor ? (
+          visor
+        ) : (
+          <StagingPanel {...stagingProps} className="border-l-0" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function VistaForjas({
+  selectedRepo,
+  ramaActual,
+  branches,
+  onError,
+  onExito,
+  onCheckoutHecho,
+}: {
+  selectedRepo?: string | null;
+  ramaActual: string;
+  branches: GitBranch[];
+  onError: (mensaje: string) => void;
+  onExito: (mensaje: string) => void;
+  onCheckoutHecho: () => void;
+}) {
+  if (!selectedRepo) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6 text-code-sm text-on-surface-variant">
+        Selecciona un repositorio para consultar PRs / MRs.
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="vista-forjas" className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden">
+      <div className="h-10 shrink-0 bg-surface-container-low border-b border-outline-variant px-4 flex items-center gap-2">
+        <GitPullRequest className="w-4 h-4 text-secondary shrink-0" aria-hidden />
+        <span className="text-label-caps text-on-surface-variant">PRs y MRs del origin</span>
+      </div>
+      <ContenidoForjas
+        repoPath={selectedRepo}
+        ramaActual={ramaActual}
+        ramas={branches}
+        onError={onError}
+        onExito={onExito}
+        onCheckoutHecho={onCheckoutHecho}
+      />
+    </div>
   );
 }

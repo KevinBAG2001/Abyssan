@@ -7,6 +7,7 @@ import {
   guardarModoAprendizaje,
 } from '../../domain/explicaciones/plantillasExplicacion';
 import type { TipoOperacionJournal } from '../../domain/models/GitModels';
+import type { SeccionPrincipal } from '../../components/app/BarraSeccionesTrabajo';
 
 const CLAVE_PULL = 'abyssan.modoPull';
 
@@ -41,6 +42,7 @@ export function useEstadoAppShell(deps: Deps) {
   const [paletaAbierta, setPaletaAbierta] = useState(false);
   const [identidadAbierta, setIdentidadAbierta] = useState(false);
   const [timelineAbierta, setTimelineAbierta] = useState(false);
+  const [seccionActiva, setSeccionActiva] = useState<SeccionPrincipal>('historia');
   const [ramaInspeccionada, setRamaInspeccionada] = useState<string | null>(null);
   const [modoPull, setModoPull] = useState<'merge' | 'rebase'>(
     () => (localStorage.getItem(CLAVE_PULL) as 'merge' | 'rebase') || 'merge',
@@ -69,6 +71,7 @@ export function useEstadoAppShell(deps: Deps) {
 
   const abrirConsola = useCallback(() => setIsConsoleOpen(true), []);
   const abrirPaleta = useCallback(() => setPaletaAbierta(true), []);
+  const alternarPaleta = useCallback(() => setPaletaAbierta((abierta) => !abierta), []);
 
   const inspectarRama = useCallback(
     (branch: GitBranch) => {
@@ -149,6 +152,8 @@ export function useEstadoAppShell(deps: Deps) {
     },
     contextMenu,
     setContextMenu,
+    seccionActiva,
+    setSeccionActiva,
     ramaInspeccionada,
     setRamaInspeccionada,
     modoPull,
@@ -158,6 +163,7 @@ export function useEstadoAppShell(deps: Deps) {
     explicacionActiva,
     descartarExplicacion: useCallback(() => setOpIdDescartada(deps.ultimaOp.id ?? null), [deps.ultimaOp.id]),
     abrirPaleta,
+    alternarPaleta,
     inspectarRama,
     inspectarArchivo,
   };

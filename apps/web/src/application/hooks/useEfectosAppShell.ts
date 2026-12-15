@@ -6,13 +6,13 @@ export function useEfectosAppShell({
   onAbrirConsola,
   showToast,
   onStageAll,
-  onAbrirPaleta,
+  onAlternarPaleta,
 }: {
   operaciones: GitOperacion[];
   onAbrirConsola: () => void;
   showToast: (mensaje: string, tipo: 'success' | 'error') => void;
   onStageAll: () => void | Promise<void>;
-  onAbrirPaleta: () => void;
+  onAlternarPaleta: () => void;
 }) {
   useEffect(() => {
     if (operaciones.some((o) => o.estado === 'en_cola' || o.estado === 'corriendo')) {
@@ -33,12 +33,14 @@ export function useEfectosAppShell({
         e.preventDefault();
         void onStageAll();
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'P' || e.key === 'p')) {
+      const esCtrlK = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K');
+      const esCtrlShiftP = (e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'P' || e.key === 'p');
+      if (esCtrlK || esCtrlShiftP) {
         e.preventDefault();
-        onAbrirPaleta();
+        onAlternarPaleta();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onStageAll, onAbrirPaleta]);
+  }, [onStageAll, onAlternarPaleta]);
 }

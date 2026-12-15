@@ -56,7 +56,7 @@ Algunas capacidades permanecen en desarrollo o están solo en el plan. **No** tr
 
 - [Instalación y configuración](./Instalacion-y-configuracion.md)
 - [Arquitectura](./Arquitectura.md)
-- [Operaciones Git](./Operaciones-Git.md)
+- [Operaciones Git](./Operaciones-Git.md) (incluye [atajos de teclado y paneles](./Operaciones-Git.md#interfaz-paneles-adaptables-y-atajos-de-teclado))
 - [Referencia de API](./Referencia-de-API.md)
 - [Seguridad técnica](./Seguridad.md)
 - [Registro de riesgos](./Registro-de-riesgos.md)

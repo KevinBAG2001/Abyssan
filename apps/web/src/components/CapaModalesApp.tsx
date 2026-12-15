@@ -25,6 +25,8 @@ type CapaModalesAppProps = {
   nacimientoAbierto: boolean;
   forjasAbiertas: boolean;
   paletaAbierta: boolean;
+  puedeDeshacer?: boolean;
+  modoAprendizaje?: boolean;
   confirmacion: ConfirmacionPendiente | null;
   contextMenu: { commit: GitCommit; position: { x: number; y: number } } | null;
   onCerrarCommit: () => void;
@@ -161,7 +163,13 @@ export const CapaModalesApp: React.FC<CapaModalesAppProps> = (p) => (
     )}
 
     {p.paletaAbierta && (
-      <PaletaComandos onCerrar={p.onCerrarPaleta} onAccion={p.onPaleta} />
+      <PaletaComandos
+        onCerrar={p.onCerrarPaleta}
+        onAccion={p.onPaleta}
+        puedeDeshacer={p.puedeDeshacer}
+        modoAprendizaje={p.modoAprendizaje}
+        tieneRepo={Boolean(p.selectedRepo)}
+      />
     )}
   </>
 );
