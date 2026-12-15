@@ -16,7 +16,7 @@ Solo lectura. `GET /api/git/status`. Disponible.
 
 ## Historial (grafo)
 
-Solo lectura. `GET /api/git/commits` (límite por defecto 800). Highlight, merge-base y caminos: **planificado** (Fase 4.4).
+Solo lectura. `GET /api/git/commits` (límite por defecto 800, máximo 1000). `merge-base`, comparación de ramas y HEAD real disponibles; highlight completo de camino en modo aprendizaje: **parcial** (Fase 4.4).
 
 ## Diff
 

@@ -143,6 +143,7 @@ export const App: React.FC = () => {
         toast={git.toast}
         requiereToken={sesion.requiereToken}
         errorConexion={sesion.errorConexion}
+        errorServidor={sesion.errorServidor}
         apiUrl={sesion.apiUrl}
         sesionLista={sesion.lista}
         sesionCargando={sesion.cargando}

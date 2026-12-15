@@ -105,14 +105,15 @@ export class ErrorHttpApi extends Error {
 export function esErrorRedApi(err: unknown): boolean {
   if (err instanceof ErrorRedApi) return true;
   if (err instanceof TypeError) return true;
-  if (err instanceof ErrorHttpApi && (err.status === 502 || err.status === 503 || err.status === 504)) {
-    return true;
-  }
   return false;
 }
 
 export function esErrorNoAutorizadoApi(err: unknown): boolean {
-  return err instanceof ErrorHttpApi && (err.status === 401 || err.requiereToken);
+  return err instanceof ErrorHttpApi && (err.status === 401 || err.status === 403 || err.requiereToken);
+}
+
+export function esErrorServidorApi(err: unknown): boolean {
+  return err instanceof ErrorHttpApi && err.status >= 500 && err.status < 600;
 }
 
 type VistaOperacionHttp = {

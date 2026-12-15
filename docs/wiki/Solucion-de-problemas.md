@@ -9,7 +9,20 @@ Escenarios respaldados por la arquitectura actual. **No** desactives `validarRut
 3. Reinicia Vite después de cambiar variables `VITE_*` (se incrustan al arrancar).
 4. En Docker, el navegador habla con `localhost` del **host**, no con el hostname interno del compose. Por eso `VITE_API_URL=http://localhost:3001` en el servicio `web`.
 
-Si `BIND_HOST` no es loopback y falta sesión, la SPA recibe **401** y pide `ABYSSAN_API_TOKEN` en un modal. Ese valor no se embebe en Vite.
+Si `BIND_HOST` no es loopback y falta sesión (o el servidor responde **401** / **403** en `/api/sesion`), la SPA abre el modal de **Token de instancia** para introducir `ABYSSAN_API_TOKEN`. Ese valor no se embebe en Vite.
+
+### Modal «Servidor de Abyssan inaccesible»
+
+Cuando falla la red o `fetch` no logra contactar con el API (por ejemplo, el servidor está detenido, `VITE_API_URL` apunta a un puerto incorrecto o `PROJECTS_ROOT` no es válido al arrancar), la SPA muestra el modal **«Servidor de Abyssan inaccesible»** con:
+
+- La URL del API que intentó consultar (`VITE_API_URL`).
+- Comprobaciones rápidas (`pnpm dev:server` y `PROJECTS_ROOT` en `.env`).
+- El botón **Reintentar**, que vuelve a comprobar `GET /api/sesion` mostrando el estado «Reintentando…» sin cerrar ni parpadear el modal mientras dura el intento.
+
+Este modal está reservado exclusivamente para fallos de red/conexión:
+
+- **401 / 403** en sesión: abren el flujo de token (`Token de instancia`) en lugar del modal de servidor inaccesible.
+- **5xx** del API: muestran un modal de error genérico del servidor (con opción de **Reintentar**), sin diagnosticarlo como servidor caído.
 
 ## El WebSocket no conecta
 

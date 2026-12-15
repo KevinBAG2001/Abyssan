@@ -16,7 +16,7 @@ RUN mkdir -p "$COREPACK_HOME" \
   && corepack prepare pnpm@11.25.0 --activate \
   && chmod -R a+rX "$COREPACK_HOME"
 
-RUN pnpm install --filter @abyssan/web...
+RUN pnpm install --filter @abyssan/web... --frozen-lockfile
 
 COPY apps/web ./apps/web
 

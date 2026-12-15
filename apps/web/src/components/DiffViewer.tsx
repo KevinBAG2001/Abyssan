@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileCode, Plus, Minus, Columns2, AlignJustify, Copy, CheckCheck } from 'lucide-react';
-import { createHighlighter, type Highlighter } from 'shiki';
+import { createHighlighter, createJavaScriptRegexEngine, type Highlighter, type ThemeRegistration } from 'shiki';
 import { DivisorComparacion } from './ui/divisor-comparacion';
 import { cn } from '../lib/utils';
 
@@ -38,13 +38,79 @@ const LANG_POR_EXT: Record<string, string> = {
   go: 'go',
 };
 
+const NOMBRE_TEMA_SHIKI = 'abyssan-dark';
+
+/**
+ * Tema Shiki alineado con la paleta oscura de Abyssan (sin verde).
+ * Mantiene contraste alto tanto sobre fondo neutro como sobre tintes azul/rojo de diff.
+ */
+const TEMA_SHIKI_ABYSSAN: ThemeRegistration = {
+  name: NOMBRE_TEMA_SHIKI,
+  type: 'dark',
+  colors: {
+    'editor.background': '#06060a',
+    'editor.foreground': '#f0f0f5',
+  },
+  tokenColors: [
+    {
+      scope: ['comment', 'punctuation.definition.comment', 'string.comment'],
+      settings: { foreground: '#8890ab', fontStyle: 'italic' },
+    },
+    {
+      scope: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control'],
+      settings: { foreground: '#d8b4fe' },
+    },
+    {
+      scope: ['entity.name.function', 'support.function', 'meta.function-call'],
+      settings: { foreground: '#6b9bff' },
+    },
+    {
+      scope: ['string', 'punctuation.definition.string', 'meta.template.expression'],
+      settings: { foreground: '#a8c5ff' },
+    },
+    {
+      scope: ['constant.numeric', 'constant.language', 'constant.character', 'variable.other.constant'],
+      settings: { foreground: '#f5b041' },
+    },
+    {
+      scope: ['entity.name.type', 'entity.name.class', 'support.type', 'support.class'],
+      settings: { foreground: '#c4b5fd' },
+    },
+    {
+      scope: ['entity.name.tag', 'support.type.property-name', 'variable.other.property'],
+      settings: { foreground: '#f25555' },
+    },
+    {
+      scope: ['entity.other.attribute-name', 'variable.parameter'],
+      settings: { foreground: '#e8f0ff' },
+    },
+    {
+      scope: ['keyword.operator', 'punctuation'],
+      settings: { foreground: '#a8aec2' },
+    },
+    {
+      scope: ['markup.inserted', 'meta.diff.header.to-file'],
+      settings: { foreground: '#6b9bff' },
+    },
+    {
+      scope: ['markup.deleted', 'invalid', 'meta.diff.header.from-file'],
+      settings: { foreground: '#ff8a8a' },
+    },
+    {
+      scope: ['markup.changed'],
+      settings: { foreground: '#f5b041' },
+    },
+  ],
+};
+
 let highlighterPromise: Promise<Highlighter> | null = null;
 
 function obtenerHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
-      themes: ['github-dark'],
+      themes: [TEMA_SHIKI_ABYSSAN],
       langs: ['typescript', 'tsx', 'javascript', 'jsx', 'json', 'markdown', 'css', 'html', 'python', 'yaml', 'bash', 'rust', 'go'],
+      engine: createJavaScriptRegexEngine(),
     });
   }
   return highlighterPromise;
@@ -132,7 +198,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({ diff, filePath, isStaged
             if (linea.type === 'header' || linea.type === 'meta') return null;
             if (!lang) return [linea.id, escapeHtml(linea.code)] as const;
             try {
-              const html = await hl.codeToHtml(linea.code || ' ', { lang, theme: 'github-dark' });
+              const html = await hl.codeToHtml(linea.code || ' ', { lang, theme: NOMBRE_TEMA_SHIKI });
               const inner = html.replace(/^<pre[^>]*>/, '').replace(/<\/pre>$/, '');
               const code = inner.replace(/^<code[^>]*>/, '').replace(/<\/code>$/, '');
               return [linea.id, code] as const;
