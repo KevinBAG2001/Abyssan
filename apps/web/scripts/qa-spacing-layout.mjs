@@ -67,7 +67,8 @@ async function abrirModalCaptura(page) {
   if (await stash.isVisible().catch(() => false)) {
     await stash.click();
   } else {
-    await page.locator('button[title="Identidad git"]').click();
+    await page.getByRole('button', { name: 'Más acciones' }).click();
+    await page.getByRole('menuitem', { name: 'Stash' }).click();
   }
   await page.waitForSelector('dialog[open]', { timeout: 8_000 });
   await page.waitForTimeout(400);
