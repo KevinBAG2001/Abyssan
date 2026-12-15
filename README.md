@@ -43,13 +43,13 @@ Git no se paga por “hacer `git`”. Los clientes gráficos maduros ya cubren e
 ## Interfaz
 
 <p align="center">
-  <img src="./assets/capturas/grafo.svg" alt="Captura del grafo de Abyssan sobre el repo de demo (abyssan-demo)">
+  <img src="./assets/capturas/grafo.png" alt="Captura real del grafo de Abyssan sobre el repo de demo (abyssan-demo)">
 </p>
 
-Grafo DAG del repo `abyssan-demo` generado por `pnpm demo:repo`. Layout de tres columnas, tema oscuro, escritorio-first (≥ 1280 px). Si ves un placeholder con «Captura real pendiente», genera la real con los pasos de [«Capturas reales»](#capturas-reales) más abajo.
+Grafo DAG del repo `abyssan-demo` generado por `pnpm demo:repo`. Layout de tres columnas, paleta oscura oficial, escritorio-first (≥ 1280 px). Puedes regenerar estas capturas en cualquier momento con los pasos de [«Capturas reales»](#capturas-reales) más abajo.
 
 <p align="center">
-  <img src="./assets/capturas/preview-merge.svg" alt="Preview no mutante de merge de fix/choca-con-main hacia main con conflicto detectado">
+  <img src="./assets/capturas/preview-merge.png" alt="Captura real del preview no mutante de merge de fix/choca-con-main hacia main con conflicto detectado">
 </p>
 
 Modal de confirmación con preview no mutante de merge sobre el mismo repo demo: antes de ejecutar, Abyssan muestra la rama, la dirección (`fix/choca-con-main → main`), los riesgos (incluido el conflicto en `src/core/tenant.js`) y los cambios que entrarían.
@@ -330,7 +330,7 @@ El repo trae **20 commits** en `main`, rama `feature/pagos` fusionada con merge-
 
 ### Capturas reales
 
-El README muestra placeholders SVG bajo `assets/capturas/` para no publicar en el repo imágenes derivadas de proyectos personales. Para generar las capturas reales usando el repo demo:
+Las capturas de la sección [Interfaz](#interfaz) (`assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`) se generan sobre el repo sintético `abyssan-demo` para no publicar imágenes derivadas de proyectos personales. Para regenerarlas:
 
 ```bash
 # 1. Repo de demo bajo PROJECTS_ROOT
@@ -346,7 +346,7 @@ pnpm --filter @abyssan/web exec playwright install chromium
 pnpm --filter @abyssan/web capturas
 ```
 
-El script `apps/web/scripts/capturar-pantallas.mjs` abre Chromium a 1280×800, selecciona el repo demo, captura el grafo y después abre el preview de merge de `fix/choca-con-main → main`. Al terminar deja dos PNG en `assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`. Si quieres que el README apunte a las PNG en vez de a los SVG de placeholder, cambia la extensión en los `<img>` de la sección [Interfaz](#interfaz).
+El script `apps/web/scripts/capturar-pantallas.mjs` abre Chromium a 1280×800, selecciona el repo demo, captura el grafo y después abre el preview de merge de `fix/choca-con-main → main`, actualizando `assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`.
 
 Variables opcionales:
 
