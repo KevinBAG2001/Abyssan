@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
-import { GitBranch, GitFork, Plus, Tag, ChevronDown, ChevronRight, CheckCircle2, Trash2, Pencil } from 'lucide-react';
+import {
+  GitBranch,
+  GitFork,
+  Plus,
+  Tag,
+  ChevronDown,
+  ChevronRight,
+  CheckCircle2,
+  Trash2,
+  Pencil,
+  PanelLeftClose,
+  X,
+} from 'lucide-react';
 import { GitBranch as IGitBranch, GitTag } from '../types/git';
 import { ui } from '../lib/diseno';
 import { cn } from '../lib/utils';
+import { truncarNombreRama } from '../lib/formato-ramas';
 import { ModalCapa } from './ui/modal-capa';
 import { ModalEncabezado } from './ui/modal-encabezado';
 import { ModalPie } from './ui/modal-pie';
@@ -16,6 +29,8 @@ interface SidebarProps {
   headDesvinculado?: boolean;
   ramaInspeccionada?: string | null;
   className?: string;
+  esDrawer?: boolean;
+  onCerrar?: () => void;
   onCheckout: (branchName: string) => void;
   onInspectarRama: (branch: IGitBranch) => void;
   onCreateBranch: (branchName: string) => void;
@@ -32,6 +47,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   headDesvinculado = false,
   ramaInspeccionada = null,
   className,
+  esDrawer = false,
+  onCerrar,
   onCheckout,
   onInspectarRama,
   onCreateBranch,
@@ -71,14 +88,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
+      data-testid="panel-ramas"
+      aria-label="Panel de ramas y tags"
       className={cn(
-        'w-sidebar min-w-0 max-w-[280px] shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col h-full select-none lg:min-w-[200px]',
+        'w-full min-w-0 bg-surface-container-low border-r border-outline-variant flex flex-col h-full select-none',
         className,
       )}
     >
-      <div className="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
-        <span className={ui.labelCaps}>Ramas & Tags</span>
-        <div className="flex items-center gap-0.5">
+      <div className="px-3.5 py-2.5 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0">
+        <span className={cn(ui.labelCaps, 'truncate')}>Ramas & Tags</span>
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowNewTagModal(true)}
@@ -97,6 +116,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Plus className="w-4 h-4" />
           </button>
+          {onCerrar && (
+            <button
+              type="button"
+              onClick={onCerrar}
+              className="p-1 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface rounded transition-colors"
+              title={esDrawer ? 'Cerrar panel de ramas (Esc)' : 'Plegar panel de ramas'}
+              aria-label={esDrawer ? 'Cerrar panel de ramas' : 'Plegar panel de ramas'}
+            >
+              {esDrawer ? <X className="w-4 h-4" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -142,9 +172,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       disabled={loading}
                       onClick={() => onInspectarRama(branch)}
                       className="truncate text-left flex-1 min-w-0 font-mono text-code-sm disabled:cursor-default"
-                      title="Ver info y archivos de la rama"
+                      title={branch.name}
                     >
-                      {branch.name}
+                      {truncarNombreRama(branch.name, 22)}
                     </button>
                     <div className="flex items-center shrink-0 ml-1 gap-0.5">
                       {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-secondary" />}
@@ -210,22 +240,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {remoteExpanded && (
             <div className="mt-0.5">
-              {remoteBranches.map((branch) => (
-                <button
-                  type="button"
-                  key={branch.name}
-                  onClick={() => onInspectarRama(branch)}
-                  className={cn(
-                    'w-full flex items-center px-4 py-1.5 text-label-md text-left text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40 border-l-2 transition-colors',
-                    ramaInspeccionada === branch.name
-                      ? 'border-l-primary bg-primary-container/10 text-on-surface'
-                      : 'border-transparent'
-                  )}
-                  title="Ver info y archivos de la rama remota"
-                >
-                  <span className="truncate font-mono text-code-sm">{branch.name.replace('remotes/', '')}</span>
-                </button>
-              ))}
+              {remoteBranches.map((branch) => {
+                const nombreVisible = branch.name.replace(/^remotes\//, '');
+                return (
+                  <button
+                    type="button"
+                    key={branch.name}
+                    onClick={() => onInspectarRama(branch)}
+                    className={cn(
+                      'w-full flex items-center px-4 py-1.5 text-label-md text-left text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40 border-l-2 transition-colors',
+                      ramaInspeccionada === branch.name
+                        ? 'border-l-primary bg-primary-container/10 text-on-surface'
+                        : 'border-transparent',
+                    )}
+                    title={nombreVisible}
+                  >
+                    <span className="truncate font-mono text-code-sm">
+                      {truncarNombreRama(nombreVisible, 26)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -250,9 +285,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 tags.map((tag) => (
                   <div
                     key={tag.name}
+                    title={tag.name}
                     className="flex items-center px-4 py-1.5 text-label-md text-gold/90 hover:text-gold hover:bg-surface-container-high/40 border-l-2 border-transparent transition-colors"
                   >
-                    <span className="truncate font-mono text-code-sm">{tag.name}</span>
+                    <span className="truncate font-mono text-code-sm">
+                      {truncarNombreRama(tag.name, 26)}
+                    </span>
                   </div>
                 ))
               )}
