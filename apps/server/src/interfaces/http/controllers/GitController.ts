@@ -18,6 +18,43 @@ import { mensajeErrorGit } from '../../../application/git/mensajeErrorGit.js';
 import { exigirConfirmacion } from '../../../infrastructure/seguridad/confirmacionDestructiva.js';
 import { PATRON_ID_OPERACION } from '../../../application/operaciones/operacionesAsincronas.js';
 
+export const LIMITE_MAXIMO_CONSULTA = 1000;
+
+type ResultadoLimite =
+  | { valido: true; valor: number }
+  | { valido: false; mensaje: string };
+
+export function validarLimiteConsulta(
+  valor: unknown,
+  porDefecto: number,
+  maximo = LIMITE_MAXIMO_CONSULTA
+): ResultadoLimite {
+  if (valor === undefined || valor === '') {
+    return { valido: true, valor: porDefecto };
+  }
+  if (typeof valor !== 'string') {
+    return {
+      valido: false,
+      mensaje: `Parámetro limit inválido: debe ser un entero entre 1 y ${maximo}`,
+    };
+  }
+  const limpio = valor.trim();
+  if (!/^\d+$/.test(limpio)) {
+    return {
+      valido: false,
+      mensaje: `Parámetro limit inválido: debe ser un entero entre 1 y ${maximo}`,
+    };
+  }
+  const numero = Number(limpio);
+  if (!Number.isSafeInteger(numero) || numero < 1 || numero > maximo) {
+    return {
+      valido: false,
+      mensaje: `Parámetro limit fuera de rango: debe estar entre 1 y ${maximo}`,
+    };
+  }
+  return { valido: true, valor: numero };
+}
+
 export class GitController {
   constructor(private gitUseCases: GitUseCases) {}
 
@@ -59,9 +96,10 @@ export class GitController {
   async getCommits(req: Request, res: Response) {
     try {
       const repoPath = req.query.path as string;
-      const limit = parseInt(req.query.limit as string) || 800;
       if (!repoPath) return this.falta(res, 'Parámetro path es requerido');
-      const commits = await this.gitUseCases.getCommitGraph(this.validarRepo(repoPath), limit);
+      const limite = validarLimiteConsulta(req.query.limit, 800);
+      if (!limite.valido) return this.falta(res, limite.mensaje);
+      const commits = await this.gitUseCases.getCommitGraph(this.validarRepo(repoPath), limite.valor);
       responderExito(res, commits, 'Grafo de commits');
     } catch (error: unknown) {
       this.responderError(res, error);
@@ -573,9 +611,10 @@ export class GitController {
   async obtenerReflog(req: Request, res: Response) {
     try {
       const repoPath = req.query.path as string;
-      const limite = parseInt(req.query.limit as string) || 20;
       if (!repoPath) return this.falta(res, 'Parámetro path es requerido');
-      const entradas = await this.gitUseCases.obtenerReflog(this.validarRepo(repoPath), limite);
+      const limite = validarLimiteConsulta(req.query.limit, 20);
+      if (!limite.valido) return this.falta(res, limite.mensaje);
+      const entradas = await this.gitUseCases.obtenerReflog(this.validarRepo(repoPath), limite.valor);
       responderExito(res, entradas, 'Reflog');
     } catch (error: unknown) {
       this.responderError(res, error);

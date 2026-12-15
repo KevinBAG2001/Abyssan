@@ -9,12 +9,18 @@ import { useGitRepository } from './application/hooks/useGitRepository';
 import { useMutacionesGit } from './application/hooks/useMutacionesGit';
 import { useEfectosAppShell } from './application/hooks/useEfectosAppShell';
 import { useEstadoAppShell } from './application/hooks/useEstadoAppShell';
+import { useEstadoPaneles } from './application/hooks/useEstadoPaneles';
 import { useSesionInstancia } from './application/hooks/useSesionInstancia';
 import type { AccionPaleta } from './components/PaletaComandos';
 import { ui } from './lib/diseno';
 import { cn } from './lib/utils';
 import { esCommitHead } from './lib/grafo-utils';
-import type { BranchModel, CommitModel, GitOperacionModel, RepositoryStatusModel } from './domain/models/GitModels';
+import type {
+  BranchModel,
+  CommitModel,
+  GitOperacionModel,
+  RepositoryStatusModel,
+} from './domain/models/GitModels';
 
 function ejecutarAccionPaleta(
   accion: AccionPaleta,
@@ -22,15 +28,87 @@ function ejecutarAccionPaleta(
     fetch: () => void;
     pull: () => void;
     push: () => void;
+    refresh: () => void;
     enfocarCommit: () => void;
-    abrirForjas: () => void;
+    stageAll: () => void;
+    comparar: () => void;
+    stash: () => void;
+    remotos: () => void;
+    consola: () => void;
+    timeline: () => void;
+    deshacer: () => void;
+    identidad: () => void;
+    nacimiento: () => void;
+    aprendizaje: () => void;
+    seccionHistoria: () => void;
+    seccionCambios: () => void;
+    seccionForjas: () => void;
+    toggleRamas: () => void;
+    toggleStaging: () => void;
   },
 ) {
-  if (accion === 'fetch') acciones.fetch();
-  if (accion === 'pull') acciones.pull();
-  if (accion === 'push') acciones.push();
-  if (accion === 'commit') acciones.enfocarCommit();
-  if (accion === 'forjas') acciones.abrirForjas();
+  switch (accion) {
+    case 'fetch':
+      acciones.fetch();
+      break;
+    case 'pull':
+      acciones.pull();
+      break;
+    case 'push':
+      acciones.push();
+      break;
+    case 'refresh':
+      acciones.refresh();
+      break;
+    case 'commit':
+      acciones.enfocarCommit();
+      break;
+    case 'stageAll':
+      acciones.stageAll();
+      break;
+    case 'comparar':
+      acciones.comparar();
+      break;
+    case 'stash':
+      acciones.stash();
+      break;
+    case 'remotos':
+      acciones.remotos();
+      break;
+    case 'consola':
+      acciones.consola();
+      break;
+    case 'timeline':
+      acciones.timeline();
+      break;
+    case 'deshacer':
+      acciones.deshacer();
+      break;
+    case 'identidad':
+      acciones.identidad();
+      break;
+    case 'nacimiento':
+      acciones.nacimiento();
+      break;
+    case 'aprendizaje':
+      acciones.aprendizaje();
+      break;
+    case 'seccionHistoria':
+      acciones.seccionHistoria();
+      break;
+    case 'seccionCambios':
+      acciones.seccionCambios();
+      break;
+    case 'seccionForjas':
+      acciones.seccionForjas();
+      break;
+    case 'toggleRamas':
+      acciones.toggleRamas();
+      break;
+    case 'toggleStaging':
+      acciones.toggleStaging();
+      break;
+  }
 }
 
 function derivarCabecera(
@@ -42,10 +120,15 @@ function derivarCabecera(
   operaciones: GitOperacionModel[],
 ) {
   const ramaActual = status?.currentBranch || 'HEAD';
-  const headDesvinculado = ramaActual === 'HEAD desvinculado' || /^[0-9a-f]{7,40}$/i.test(ramaActual);
-  const ocupado = loading || mutando || operaciones.some((op) => op.estado === 'en_cola' || op.estado === 'corriendo');
+  const headDesvinculado =
+    ramaActual === 'HEAD desvinculado' || /^[0-9a-f]{7,40}$/i.test(ramaActual);
+  const ocupado =
+    loading ||
+    mutando ||
+    operaciones.some((op) => op.estado === 'en_cola' || op.estado === 'corriendo');
   const commitHead = commits.find((commit) => esCommitHead(commit));
-  const headShort = commitHead?.shortHash || branches.find((rama) => rama.current)?.commit?.slice(0, 7) || undefined;
+  const headShort =
+    commitHead?.shortHash || branches.find((rama) => rama.current)?.commit?.slice(0, 7) || undefined;
   return { ramaActual, headDesvinculado, ocupado, headShort };
 }
 
@@ -75,12 +158,14 @@ export const App: React.FC = () => {
     ultimaOp: mut.ultimaOp,
   });
 
+  const paneles = useEstadoPaneles();
+
   useEfectosAppShell({
     operaciones: git.operaciones,
     onAbrirConsola: shell.consola.abrirConsola,
     showToast: git.showToast,
     onStageAll: mut.handleStageAll,
-    onAbrirPaleta: shell.abrirPaleta,
+    onAlternarPaleta: shell.alternarPaleta,
   });
 
   const cabecera = derivarCabecera(
@@ -92,13 +177,45 @@ export const App: React.FC = () => {
     git.operaciones,
   );
 
+  const enfocarCommit = () => {
+    if (shell.seccionActiva === 'forjas') {
+      shell.setSeccionActiva('cambios');
+    } else if (shell.seccionActiva === 'historia' && !paneles.derechoVisible) {
+      paneles.abrirPanel('derecho');
+    }
+    requestAnimationFrame(() => {
+      document.getElementById('abyssan-commit-input')?.focus();
+    });
+  };
+
   const onPaleta = (accion: AccionPaleta) => {
     ejecutarAccionPaleta(accion, {
       fetch: () => void mut.handleFetch(),
       pull: () => void mut.handlePull(shell.modoPull),
       push: () => void mut.handlePush(),
-      enfocarCommit: () => document.getElementById('abyssan-commit-input')?.focus(),
-      abrirForjas: () => shell.modales.setForjasAbiertas(true),
+      refresh: () => git.selectedRepo && void git.refreshRepoData(git.selectedRepo),
+      enfocarCommit,
+      stageAll: () => void mut.handleStageAll(),
+      comparar: () => shell.modales.setIsCompareModalOpen(true),
+      stash: () => shell.modales.setIsStashModalOpen(true),
+      remotos: () => shell.modales.setIsRemoteModalOpen(true),
+      consola: shell.consola.alternarConsola,
+      timeline: () => shell.modales.setTimelineAbierta(true),
+      deshacer: () => void mut.handleDeshacer(),
+      identidad: () => shell.modales.setIdentidadAbierta(true),
+      nacimiento: () => shell.modales.setNacimientoAbierto(true),
+      aprendizaje: () => shell.cambiarModoAprendizaje(!shell.modoAprendizaje),
+      seccionHistoria: () => shell.setSeccionActiva('historia'),
+      seccionCambios: () => shell.setSeccionActiva('cambios'),
+      seccionForjas: () => shell.setSeccionActiva('forjas'),
+      toggleRamas: paneles.alternarIzquierdo,
+      toggleStaging: () => {
+        if (shell.seccionActiva !== 'historia') {
+          shell.setSeccionActiva('cambios');
+          return;
+        }
+        paneles.alternarDerecho();
+      },
     });
   };
 
@@ -137,12 +254,16 @@ export const App: React.FC = () => {
 
   return (
     <div className={cn(ui.app, 'h-screen w-screen')} aria-busy={cabecera.ocupado || sesion.cargando}>
-      <OverlayContextMenu contextMenu={shell.contextMenu} onCerrar={() => shell.setContextMenu(null)} />
+      <OverlayContextMenu
+        contextMenu={shell.contextMenu}
+        onCerrar={() => shell.setContextMenu(null)}
+      />
 
       <CapasEstadoApp
         toast={git.toast}
         requiereToken={sesion.requiereToken}
         errorConexion={sesion.errorConexion}
+        errorServidor={sesion.errorServidor}
         apiUrl={sesion.apiUrl}
         sesionLista={sesion.lista}
         sesionCargando={sesion.cargando}
@@ -165,11 +286,13 @@ export const App: React.FC = () => {
 
       <Header
         repos={git.repos}
+        branches={git.branches}
         selectedRepo={git.selectedRepo}
         status={git.status}
         loading={git.loading}
         cargandoRepos={git.cargandoRepos}
         onSelectRepo={git.setSelectedRepo}
+        onCheckout={mut.handleCheckout}
         onPull={() => void mut.handlePull(shell.modoPull)}
         onPush={() => void mut.handlePush()}
         onRefresh={() => git.selectedRepo && git.refreshRepoData(git.selectedRepo)}
@@ -179,7 +302,7 @@ export const App: React.FC = () => {
         onToggleConsole={shell.consola.alternarConsola}
         onFetch={() => void mut.handleFetch()}
         onOpenNacimiento={() => shell.modales.setNacimientoAbierto(true)}
-        onOpenForjas={() => shell.modales.setForjasAbiertas(true)}
+        onOpenForjas={() => shell.setSeccionActiva('forjas')}
         onDeshacer={() => void mut.handleDeshacer()}
         onOpenTimeline={() => shell.modales.setTimelineAbierta(true)}
         onOpenIdentidad={() => shell.modales.setIdentidadAbierta(true)}
@@ -208,6 +331,16 @@ export const App: React.FC = () => {
         ramaInspeccionada={shell.ramaInspeccionada}
         nombresRemotos={git.remotes.map((r) => r.name)}
         inteligenciaGrafo={inteligenciaGrafo}
+        seccionActiva={shell.seccionActiva}
+        onCambiarSeccion={shell.setSeccionActiva}
+        modoDrawer={paneles.modoDrawer}
+        drawerAbierto={paneles.drawerAbierto}
+        izquierdoVisible={paneles.izquierdoVisible}
+        derechoVisible={paneles.derechoVisible}
+        onAlternarIzquierdo={paneles.alternarIzquierdo}
+        onAlternarDerecho={paneles.alternarDerecho}
+        onCerrarDrawers={paneles.cerrarDrawers}
+        onAbrirPaleta={shell.abrirPaleta}
         onCheckout={mut.handleCheckout}
         onInspectarRama={shell.inspectarRama}
         onCreateBranch={(name) => mut.handleCreateBranch(name)}
@@ -235,6 +368,11 @@ export const App: React.FC = () => {
         }}
         onCancelarConflicto={() => git.setConflictData(null)}
         onResolveConflict={mut.handleResolveConflict}
+        onErrorForja={notificarErrorModal}
+        onExitoForja={notificarExitoModal}
+        onCheckoutForjaHecho={() =>
+          git.selectedRepo && void git.refreshRepoData(git.selectedRepo)
+        }
       />
 
       <GitConsoleDrawer
@@ -265,6 +403,8 @@ export const App: React.FC = () => {
         nacimientoAbierto={shell.modales.nacimientoAbierto}
         forjasAbiertas={shell.modales.forjasAbiertas}
         paletaAbierta={shell.modales.paletaAbierta}
+        puedeDeshacer={Boolean(mut.ultimaOp.puedeDeshacer)}
+        modoAprendizaje={shell.modoAprendizaje}
         confirmacion={mut.confirmacion}
         contextMenu={shell.contextMenu}
         onCerrarCommit={() => {
@@ -318,7 +458,6 @@ export const App: React.FC = () => {
         onCerrarPaleta={() => shell.modales.setPaletaAbierta(false)}
         onPaleta={onPaleta}
       />
-
     </div>
   );
 };

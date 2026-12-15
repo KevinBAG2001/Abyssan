@@ -6,6 +6,9 @@ import {
   API_URL_BASE,
   ErrorHttpApi,
   ErrorRedApi,
+  esErrorNoAutorizadoApi,
+  esErrorRedApi,
+  esErrorServidorApi,
   httpGitApi,
 } from '../../../infrastructure/api/HttpGitApi';
 import { WebSocketClient } from '../../../services/websocket';
@@ -19,6 +22,7 @@ function EscenarioSesion() {
         toast={null}
         requiereToken={sesion.requiereToken}
         errorConexion={sesion.errorConexion}
+        errorServidor={sesion.errorServidor}
         apiUrl={sesion.apiUrl}
         sesionLista={sesion.lista}
         sesionCargando={sesion.cargando}
@@ -49,7 +53,7 @@ function respuestaJson(status: number, cuerpo: unknown): Response {
   });
 }
 
-describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
+describe('Flujo de sesión y error de conexión (red caída vs 401/403 vs 5xx)', () => {
   const fetchOriginal = globalThis.fetch;
 
   beforeEach(() => {
@@ -61,9 +65,20 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
     globalThis.fetch = fetchOriginal;
   });
 
-  it('clasifica fallo de red en HttpGitApi como ErrorRedApi y 401 como ErrorHttpApi', async () => {
+  it('clasifica fallo de red como ErrorRedApi, 401/403 como no autorizado y 5xx como error de servidor', async () => {
     globalThis.fetch = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await expect(httpGitApi.obtenerEstadoSesion()).rejects.toBeInstanceOf(ErrorRedApi);
+
+    expect(esErrorRedApi(new ErrorRedApi())).toBe(true);
+    expect(esErrorRedApi(new TypeError('Failed to fetch'))).toBe(true);
+    expect(esErrorRedApi(new ErrorHttpApi('Bad Gateway', 502))).toBe(false);
+    expect(esErrorRedApi(new ErrorHttpApi('Service Unavailable', 503))).toBe(false);
+    expect(esErrorRedApi(new ErrorHttpApi('Internal Server Error', 500))).toBe(false);
+
+    expect(esErrorNoAutorizadoApi(new ErrorHttpApi('No autorizado', 401, true))).toBe(true);
+    expect(esErrorNoAutorizadoApi(new ErrorHttpApi('Origen no permitido', 403))).toBe(true);
+    expect(esErrorServidorApi(new ErrorHttpApi('Error interno', 500))).toBe(true);
+    expect(esErrorServidorApi(new ErrorHttpApi('Bad Gateway', 502))).toBe(true);
 
     globalThis.fetch = vi.fn().mockResolvedValueOnce(
       respuestaJson(401, {
@@ -118,10 +133,50 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('evita el parpadeo del modal de error de conexión mientras el reintento está en curso', async () => {
+    let resolverReintento!: (res: Response) => void;
+    const promesaPendiente = new Promise<Response>((resolver) => {
+      resolverReintento = resolver;
+    });
+
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockReturnValueOnce(promesaPendiente);
+
+    render(<EscenarioSesion />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Servidor de Abyssan inaccesible')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar/i }));
+
+    // Durante el reintento el modal permanece montado y sin overlay intermedio "Abriendo sesión…".
+    await waitFor(() => {
+      const boton = screen.getByRole('button', { name: /Reintentando/i }) as HTMLButtonElement;
+      expect(boton.disabled).toBe(true);
+    });
+    expect(screen.getByText('Servidor de Abyssan inaccesible')).toBeTruthy();
+    expect(screen.queryByText('Abriendo sesión…')).toBeNull();
+
+    resolverReintento(
+      respuestaJson(200, {
+        exito: true,
+        mensaje: 'Sesión activa',
+        datos: { activa: true, requiereToken: false, expiraEnMs: null },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('estado-sesion').textContent).toBe('lista');
+    });
+    expect(screen.queryByText('Servidor de Abyssan inaccesible')).toBeNull();
+  });
+
   it('cuando el API responde 401 / requiereToken en bind no loopback muestra el modal de token', async () => {
     const fetchMock = vi
       .fn()
-      // Primer chequeo: el servidor exige token
       .mockResolvedValueOnce(
         respuestaJson(200, {
           exito: true,
@@ -129,7 +184,6 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
           datos: { activa: false, requiereToken: true, expiraEnMs: null },
         }),
       )
-      // Primer intento con token inválido: 401 real
       .mockResolvedValueOnce(
         respuestaJson(401, {
           exito: false,
@@ -138,7 +192,6 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
           meta: { requiereToken: true },
         }),
       )
-      // Segundo intento con token válido: 200 (cookie HttpOnly, sin idSesion en el cuerpo)
       .mockResolvedValueOnce(
         respuestaJson(200, {
           exito: true,
@@ -174,7 +227,7 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
     expect(screen.queryByText('Token de instancia')).toBeNull();
   });
 
-  it('muestra el modal de token si GET /api/sesion responde 401 directamente', async () => {
+  it('muestra el modal de token si GET /api/sesion responde 401 o 403 directamente', async () => {
     globalThis.fetch = vi.fn().mockResolvedValueOnce(
       respuestaJson(401, {
         exito: false,
@@ -190,6 +243,76 @@ describe('Flujo de sesión y error de conexión (red caída vs 401)', () => {
       expect(screen.getByText('Token de instancia')).toBeTruthy();
     });
     expect(screen.queryByText('Servidor de Abyssan inaccesible')).toBeNull();
+
+    cleanup();
+
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(
+      respuestaJson(403, {
+        exito: false,
+        mensaje: 'Origen no permitido',
+        datos: null,
+      }),
+    );
+
+    render(<EscenarioSesion />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Token de instancia')).toBeTruthy();
+    });
+    expect(screen.getByText(/origen de esta petición no está permitido/i)).toBeTruthy();
+    expect(screen.queryByText('Servidor de Abyssan inaccesible')).toBeNull();
+    expect(screen.queryByText('Error del servidor de Abyssan')).toBeNull();
+  });
+
+  it('muestra un error genérico del servidor ante respuestas 5xx en lugar de servidor inaccesible', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        respuestaJson(500, {
+          exito: false,
+          mensaje: 'Fallo interno al validar sesión',
+          datos: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson(503, {
+          exito: false,
+          mensaje: 'Servicio temporalmente no disponible',
+          datos: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        respuestaJson(200, {
+          exito: true,
+          mensaje: 'Sesión activa',
+          datos: { activa: true, requiereToken: false, expiraEnMs: null },
+        }),
+      );
+    globalThis.fetch = fetchMock;
+
+    render(<EscenarioSesion />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Error del servidor de Abyssan')).toBeTruthy();
+    });
+    expect(screen.getByText('Fallo interno al validar sesión')).toBeTruthy();
+    expect(screen.queryByText('Servidor de Abyssan inaccesible')).toBeNull();
+    expect(screen.queryByText('Token de instancia')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Servicio temporalmente no disponible')).toBeTruthy();
+    });
+    expect(screen.getByText('Error del servidor de Abyssan')).toBeTruthy();
+    expect(screen.queryByText('Servidor de Abyssan inaccesible')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Reintentar/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('estado-sesion').textContent).toBe('lista');
+    });
+    expect(screen.queryByText('Error del servidor de Abyssan')).toBeNull();
   });
 
   it('si el servidor se cae al enviar el token cambia al estado de error de conexión', async () => {

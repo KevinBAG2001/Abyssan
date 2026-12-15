@@ -33,7 +33,7 @@ Disponible en este repositorio:
 
 El producto **no se declara estable para Internet**. El modelo de despliegue por defecto es **localhost** (`BIND_HOST=127.0.0.1`). `package.json` indica versión `1.0.0` y `"private": true`: no hay un proceso de release público documentado en el código.
 
-Las fases 0–3 del plan (higiene, Daily Driver, power, forjas) están marcadas como cerradas. Identidad (Fase 4): cola, preview cableado, journal, explain de plantillas y grafo con HEAD real están en código. Varias capacidades anunciadas en el README (blame, stage por hunk/línea, rebase interactivo, `date-fns`) **no aparecen** como módulos o rutas en el árbol actual.
+Las fases 0, 1 y 3 del plan (higiene, Daily Driver y forjas) están cerradas; la Fase 2 (power) está parcialmente implementada (paleta y stash disponibles; blame, stage por hunk/línea y rebase interactivo pendientes). En Identidad (Fase 4): cola, preview cableado, journal, explain de plantillas y grafo con HEAD real están en código.
 
 ## Tecnologías (comprobadas en `package.json`)
 
@@ -56,7 +56,7 @@ Algunas capacidades permanecen en desarrollo o están solo en el plan. **No** tr
 
 - [Instalación y configuración](./Instalacion-y-configuracion.md)
 - [Arquitectura](./Arquitectura.md)
-- [Operaciones Git](./Operaciones-Git.md)
+- [Operaciones Git](./Operaciones-Git.md) (incluye [atajos de teclado y paneles](./Operaciones-Git.md#interfaz-paneles-adaptables-y-atajos-de-teclado))
 - [Referencia de API](./Referencia-de-API.md)
 - [Seguridad técnica](./Seguridad.md)
 - [Registro de riesgos](./Registro-de-riesgos.md)

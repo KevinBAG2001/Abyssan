@@ -1,5 +1,5 @@
 #!/bin/sh
-# Producción: el proceso ya corre como node. Solo marca safe.directory
+# Producción: el proceso ya corre como abyssan (no-root). Solo marca safe.directory
 # del PROJECTS_ROOT explícito. Sin wildcard y sin escalada a root.
 set -e
 raiz="${PROJECTS_ROOT:-/workspace/proyectos}"

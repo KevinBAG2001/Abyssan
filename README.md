@@ -43,13 +43,13 @@ Git no se paga por “hacer `git`”. Los clientes gráficos maduros ya cubren e
 ## Interfaz
 
 <p align="center">
-  <img src="./assets/capturas/grafo.svg" alt="Captura del grafo de Abyssan sobre el repo de demo (abyssan-demo)">
+  <img src="./assets/capturas/grafo.png" alt="Captura real del grafo de Abyssan sobre el repo de demo (abyssan-demo)">
 </p>
 
-Grafo DAG del repo `abyssan-demo` generado por `pnpm demo:repo`. Layout de tres columnas, tema oscuro, escritorio-first (≥ 1280 px). Si ves un placeholder con «Captura real pendiente», genera la real con los pasos de [«Capturas reales»](#capturas-reales) más abajo.
+Grafo DAG del repo `abyssan-demo` generado por `pnpm demo:repo`. Layout de tres columnas, paleta oscura oficial, escritorio-first (≥ 1280 px). Puedes regenerar estas capturas en cualquier momento con los pasos de [«Capturas reales»](#capturas-reales) más abajo.
 
 <p align="center">
-  <img src="./assets/capturas/preview-merge.svg" alt="Preview no mutante de merge de fix/choca-con-main hacia main con conflicto detectado">
+  <img src="./assets/capturas/preview-merge.png" alt="Captura real del preview no mutante de merge de fix/choca-con-main hacia main con conflicto detectado">
 </p>
 
 Modal de confirmación con preview no mutante de merge sobre el mismo repo demo: antes de ejecutar, Abyssan muestra la rama, la dirección (`fix/choca-con-main → main`), los riesgos (incluido el conflicto en `src/core/tenant.js`) y los cambios que entrarían.
@@ -78,7 +78,7 @@ Modal de confirmación con preview no mutante de merge sobre el mismo repo demo:
 
 ## Capacidades
 
-Superficie **verificada en el código** (no inventario de intenciones). Fases 0–3 cerradas, Fase 4 Identidad en curso. Cada fila declara su estado: **Hecho** (presente en API y UI), **Parcial** (parte del flujo cableado, parte pendiente) o **Pendiente** (no está).
+Superficie **verificada en el código** (no inventario de intenciones). Fases 0, 1 y 3 cerradas; Fase 2 parcial; Fase 4 Identidad en curso. Cada fila declara su estado: **Hecho** (presente en API y UI), **Parcial** (parte del flujo cableado, parte pendiente) o **Pendiente** (no está).
 
 
 | Dominio | Capacidad | Estado |
@@ -88,9 +88,9 @@ Superficie **verificada en el código** (no inventario de intenciones). Fases 0�
 | Repositorios bajo `PROJECTS_ROOT` | Multi-tab de repos | Pendiente (Fase 5) |
 | Grafo DAG | Virtualizado, lanes, búsqueda por texto, HEAD con ahead/behind | Hecho |
 | Grafo DAG | `merge-base`, comparar A…B (`BranchCompareModal`) | Hecho |
-| Grafo DAG | Highlight de camino en modo aprendizaje (semántica cableada) | Parcial |
+| Grafo DAG | Highlight de camino en modo aprendizaje (semántica cableada) | Parcial (Fase 4.4) |
 | Stage / commit | Archivo completo, `stage-all`, amend con detección de commit publicado | Hecho |
-| Stage / commit | Stage por hunk y por línea | Pendiente (Fase 4.x) |
+| Stage / commit | Stage por hunk y por línea | Pendiente (Fase 2) |
 | Diff | Shiki + unified / split, copiar diff, comparación por commit o rango | Hecho |
 | Diff | «Ver cambios» desde el preview | Pendiente |
 | Ramas y tags | CRUD, rename, fetch, pull (merge/rebase), delete seguro, tag en commit | Hecho |
@@ -137,7 +137,7 @@ Monorepo **pnpm workspaces**. Sin base de datos en v1: estado en memoria, `local
 
 | Capa                | Tecnología                       | Notas                                                        |
 | ------------------- | -------------------------------- | ------------------------------------------------------------ |
-| Presentación        | React 19, Vite 6, Tailwind CSS 4 | Tema oscuro `#0f111a` / paneles `#181c2d` / acento `#10b981` |
+| Presentación        | React 19, Vite 6, Tailwind CSS 4 | Paleta oscura `#0B0B10` / superficies `#111119`–`#161621` / rojo `#E23636` y azul `#2B59C3` |
 | Aplicación (web)    | Hooks + `HttpGitApi`             | Un solo camino HTTP hacia el backend                         |
 | Dominio (server)    | Entidades Git + casos de uso     | DDD ligero: sin Nest, sin GraphQL, sin DB                    |
 | Infraestructura Git | `simple-git`                     | **Prohibido** `child_process.exec` genérico                  |
@@ -330,7 +330,7 @@ El repo trae **20 commits** en `main`, rama `feature/pagos` fusionada con merge-
 
 ### Capturas reales
 
-El README muestra placeholders SVG bajo `assets/capturas/` para no publicar en el repo imágenes derivadas de proyectos personales. Para generar las capturas reales usando el repo demo:
+Las capturas de la sección [Interfaz](#interfaz) (`assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`) se generan sobre el repo sintético `abyssan-demo` para no publicar imágenes derivadas de proyectos personales. Para regenerarlas:
 
 ```bash
 # 1. Repo de demo bajo PROJECTS_ROOT
@@ -346,7 +346,7 @@ pnpm --filter @abyssan/web exec playwright install chromium
 pnpm --filter @abyssan/web capturas
 ```
 
-El script `apps/web/scripts/capturar-pantallas.mjs` abre Chromium a 1280×800, selecciona el repo demo, captura el grafo y después abre el preview de merge de `fix/choca-con-main → main`. Al terminar deja dos PNG en `assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`. Si quieres que el README apunte a las PNG en vez de a los SVG de placeholder, cambia la extensión en los `<img>` de la sección [Interfaz](#interfaz).
+El script `apps/web/scripts/capturar-pantallas.mjs` abre Chromium a 1280×800, selecciona el repo demo, captura el grafo y después abre el preview de merge de `fix/choca-con-main → main`, actualizando `assets/capturas/grafo.png` y `assets/capturas/preview-merge.png`.
 
 Variables opcionales:
 
@@ -476,28 +476,27 @@ No copies `.env` al repositorio. No registres diffs completos en logs de producc
 
 ## Roadmap
 
-Estimaciones en **semanas-persona** de trabajo enfocado, no en calendario. Fases 0–3 **cerradas**.
+Estimaciones en **semanas-persona** de trabajo enfocado, no en calendario. Fases **0, 1 y 3** cerradas; **Fase 2** parcial; **Fase 4** en curso.
 
 ```text
-  0–3 hechas                    Fase 4 Identidad         Fase 5            Fase 6
+  Fases 0–3                     Fase 4 Identidad         Fase 5            Fase 6
   higiene · Daily Driver  ──►  preview · undo serio  ──► worktrees    ──► distro
-  power · forjas                 explain · grafo           PR contexto      auth / Tauri
+  power (parcial) · forjas       explain · grafo           PR contexto      auth / Tauri
                                       ▲
                                       │
                                 SIGUIENTE LISTO
                      (entender antes de ejecutar; no más botones)
 ```
 
-
-| Fase               | Entregable                                                              | Estado |
-| ------------------ | ----------------------------------------------------------------------- | ------ |
-| **0 Higiene**      | Un env, un cliente HTTP, tests verdes, Docker RW, identidad **Abyssan** | Hecha |
-| **1 Daily Driver** | Clone/init, discard, 3-way, ramas, fetch, undo mínimo, grafo virtualizado | Hecha |
-| **2 Power**        | Stage por hunk/línea, command palette, tabs, blame, rebase visual       | Parcial — hunk/línea, blame, tabs y rebase visual siguen pendientes |
-| **3 Forjas**       | OAuth GitHub/GitLab y cola de pull/merge requests                       | Hecha |
-| **4 Identidad**    | Preview, journal de undo, Explain Mode, grafo que enseña, seguridad     | **Ahora** — preview, journal, explain y seguridad en código; highlight de grafo parcial |
-| **5 Superficie**   | Worktrees bajo `PROJECTS_ROOT`; PR/MR como contexto de rama             | Después |
-| **6 Plataforma**   | Compose prod; usuarios/roles si LAN real; Tauri opcional; plugins       | Después |
+| Fase                      | Entregable                                                                          | Estado |
+| ------------------------- | ----------------------------------------------------------------------------------- | ------ |
+| **Fase 0 — Higiene**      | Un env, un cliente HTTP, tests verdes, Docker RW, identidad **Abyssan**             | Hecha |
+| **Fase 1 — Daily Driver** | Clone/init, discard, 3-way, ramas, fetch/pull/push, undo mínimo, grafo virtualizado | Hecha |
+| **Fase 2 — Power**        | Command palette y stash listos; stage por hunk/línea, blame y rebase visual pendientes | Parcial |
+| **Fase 3 — Forjas**       | OAuth GitHub/GitLab y listado/creación/checkout de pull/merge requests              | Hecha |
+| **Fase 4 — Identidad**    | Preview, journal de undo, Explain Mode, grafo que enseña, seguridad                 | **En curso** — 4.0–4.3 disponibles; 4.4 highlight de grafo parcial |
+| **Fase 5 — Superficie**   | Worktrees bajo `PROJECTS_ROOT`, multi-tab de repos y PR/MR como contexto de rama    | Planificado |
+| **Fase 6 — Plataforma**   | Compose prod (disponible); usuarios/roles en LAN real; Tauri opcional; plugins sandbox | Parcial / Después |
 
 
 Fuera de este horizonte: IA, LFS, submódulos, GPG, GitKraken Cloud. Plugins solo en Fase 6 con sandbox.

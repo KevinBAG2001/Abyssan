@@ -2,8 +2,10 @@
 
 Hay dos composiciones:
 
-- **Desarrollo:** `docker-compose.yml` + `apps/*/Dockerfile`. Puede hacer fallback a root si el bind mount de Windows no es escribible por `node`.
-- **Producción:** `docker-compose.prod.yml` + `Dockerfile.prod`. Usuario no-root, `NODE_ENV=production`, `no-new-privileges`, sin fallback a root y `safe.directory` solo en `PROJECTS_ROOT`.
+- **Desarrollo:** `docker-compose.yml` + `apps/*/Dockerfile`. El entrypoint del server ajusta permisos de `ABYSSAN_HOME`, configura `safe.directory` solo en `PROJECTS_ROOT` y baja siempre al usuario `node` (sin quedarse como root).
+- **Producción:** `docker-compose.prod.yml` + `Dockerfile.prod`. Usuario no-root (`abyssan`), `NODE_ENV=production`, `no-new-privileges`, `cap_drop: ALL` y `safe.directory` solo en `PROJECTS_ROOT`.
+
+> **Pendiente en `web-prod`:** `apps/web/Dockerfile.prod` todavía sirve `dist/` mediante `vite preview` sobre `node:22-alpine`. Migrar `web-prod` a un servidor estático dedicado (por ejemplo `nginx` no-root con `try_files` y cabeceras CSP) requiere introducir una nueva imagen base, configuración de Nginx compatible con `user: "abyssan"` + `cap_drop: ALL` y validar el escaneo de Trivy en CI, por lo que queda documentado para un cambio dedicado. Tampoco se fijan digests SHA256 en los `FROM` mientras no se verifiquen contra el registro.
 
 Este archivo cubre ambos. La Fase 6 (usuarios/roles, distro) sigue pendiente.
 
@@ -96,14 +98,9 @@ Cómo crear el PAT y pegarlo: [El push pide credenciales](./Solucion-de-problema
 
 ## Permisos
 
-La imagen del web usa `USER node` tras `chown`. El server arranca como root y el **entrypoint** (`apps/server/docker/entrypoint.sh`) comprueba si `node` puede escribir en `.git/objects` del volumen:
-
-- Si puede, el API **baja a** `node`.
-- Si no (típico en bind mounts Windows → Docker Desktop), Git corre **como root en el contenedor** para que stage / commit / push funcionen. No se hace `chown` del repo del host.
+La imagen del web usa `USER node` tras `chown`. El entrypoint del server (`apps/server/docker/entrypoint.sh`) ajusta permisos sobre `ABYSSAN_HOME`, configura `safe.directory` únicamente para `PROJECTS_ROOT` y baja siempre privilegios al usuario `node` mediante `su-exec` (nunca se queda como `root`). Si el volumen montado desde el host no es escribible por `node`, registra un aviso claro en consola para ajustar permisos del volumen o ejecutar `pnpm dev:server` directamente en el host.
 
 Compose declara `healthcheck` sobre `GET /health`. Git está instalado en la imagen del server. Tras cambiar el Dockerfile: `docker compose up -d --build --force-recreate server`.
-
-El probe no se limita a `.git/objects` (a menudo 777): también intenta escribir en las subcarpetas `XX/` (fan-out). En Docker Desktop para Windows esas suelen ser `755` y `git add` falla ahí aunque el padre sea escribible.
 
 ## Comandos
 

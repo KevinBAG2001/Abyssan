@@ -14,6 +14,8 @@ import {
   Ban,
   CheckCircle2,
   Pencil,
+  PanelRightClose,
+  X,
 } from 'lucide-react';
 import { GitFileStatus, GitRepoStatus } from '../types/git';
 import { ui } from '../lib/diseno';
@@ -24,6 +26,8 @@ interface StagingPanelProps {
   selectedFile: GitFileStatus | null;
   loading: boolean;
   className?: string;
+  esDrawer?: boolean;
+  onCerrar?: () => void;
   onSelectFile: (file: GitFileStatus) => void;
   onStageFile: (filePath: string) => void;
   onStageAll: () => void;
@@ -57,6 +61,8 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
   selectedFile,
   loading,
   className,
+  esDrawer = false,
+  onCerrar,
   onSelectFile,
   onStageFile,
   onStageAll,
@@ -84,9 +90,11 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
   };
 
   return (
-    <div
+    <aside
+      data-testid="panel-staging"
+      aria-label="Panel de staging y commit"
       className={cn(
-        'w-staging min-w-0 max-w-[min(420px,38vw)] shrink-0 bg-surface-container-low border-l border-outline-variant flex flex-col h-full select-none overflow-hidden lg:min-w-[220px]',
+        'w-full min-w-0 bg-surface-container-low border-l border-outline-variant flex flex-col h-full select-none overflow-hidden',
         className,
       )}
     >
@@ -119,24 +127,37 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
         </div>
       )}
 
-      <div className="px-3 py-2.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="px-3 py-2.5 border-b border-outline-variant flex items-center justify-between gap-1.5 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Layers className="w-4 h-4 text-primary shrink-0" />
-          <span className={cn(ui.labelCaps, 'truncate')}>
+          <Layers className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden />
+          <span className={cn(ui.labelCaps, 'whitespace-nowrap')}>
             Staging ({unstagedFiles.length + stagedFiles.length})
           </span>
         </div>
-        {unstagedFiles.length > 0 && (
-          <button
-            type="button"
-            onClick={onStageAll}
-            disabled={loading}
-            className={cn(ui.btnPrimario, 'py-1 px-2.5 shrink-0')}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Preparar todo
-          </button>
-        )}
+        <div className="flex items-center gap-1 shrink-0">
+          {unstagedFiles.length > 0 && (
+            <button
+              type="button"
+              onClick={onStageAll}
+              disabled={loading}
+              className={cn(ui.btnPrimario, 'py-1 px-2 text-[11px] shrink-0 whitespace-nowrap')}
+            >
+              <Plus className="w-3 h-3" aria-hidden />
+              Preparar todo
+            </button>
+          )}
+          {onCerrar && (
+            <button
+              type="button"
+              onClick={onCerrar}
+              className="p-1 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface rounded transition-colors"
+              title={esDrawer ? 'Cerrar panel de staging (Esc)' : 'Plegar panel de staging'}
+              aria-label={esDrawer ? 'Cerrar panel de staging' : 'Plegar panel de staging'}
+            >
+              {esDrawer ? <X className="w-4 h-4" /> : <PanelRightClose className="w-3.5 h-3.5" />}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-4 min-h-0">
@@ -171,6 +192,7 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
                         if (isConflicted) onOpenConflictResolver(file.path);
                         else onSelectFile(file);
                       }}
+                      title={file.path}
                       className="flex items-center gap-2 truncate pr-1 text-left min-w-0 flex-1"
                     >
                       {iconoEstadoArchivo(file.status)}
@@ -250,6 +272,7 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectFile(file)}
+                      title={file.path}
                       className="flex items-center gap-2 truncate pr-2 text-left min-w-0 flex-1"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
@@ -340,6 +363,6 @@ export const StagingPanel: React.FC<StagingPanelProps> = ({
           )}
         </form>
       </div>
-    </div>
+    </aside>
   );
 };
