@@ -80,9 +80,9 @@ No hay usuarios ni RBAC (Fase 6).
 
 ## Docker y privilegio mínimo
 
-Desarrollo: el contenedor del API monta un volumen RW. `safe.directory` apunta solo a `PROJECTS_ROOT` (sin wildcard). El entrypoint baja a `node` cuando el volumen es escribible; si el bind mount Windows no deja escribir `.git/objects`, Git corre como root **solo en desarrollo y solo dentro del contenedor**.
+Desarrollo: el contenedor del API monta un volumen RW. `safe.directory` apunta solo a `PROJECTS_ROOT` (sin wildcard). El entrypoint ajusta permisos de `ABYSSAN_HOME` y baja siempre privilegios a `node` mediante `su-exec`, sin quedarse como root.
 
-Producción: `docker-compose.prod.yml` + `Dockerfile.prod` — usuario no-root, `NODE_ENV=production`, `no-new-privileges`, sin fallback a root.
+Producción: `docker-compose.prod.yml` + `Dockerfile.prod` — usuario no-root (`abyssan`), `NODE_ENV=production`, `no-new-privileges`, `cap_drop: ALL`. `web-prod` sigue pendiente de migrar de `vite preview` a un servidor estático dedicado (p. ej. `nginx` no-root) en un cambio con validación de imagen/Trivy.
 
 ## Limitaciones
 

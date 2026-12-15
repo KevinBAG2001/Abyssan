@@ -18,7 +18,7 @@ RUN mkdir -p "$COREPACK_HOME" \
   && corepack prepare pnpm@11.25.0 --activate \
   && chmod -R a+rX "$COREPACK_HOME"
 
-RUN pnpm install --filter @abyssan/server...
+RUN pnpm install --filter @abyssan/server... --frozen-lockfile
 
 COPY apps/server ./apps/server
 COPY apps/server/docker/entrypoint.sh /usr/local/bin/abyssan-entrypoint.sh
@@ -29,8 +29,8 @@ RUN sed -i 's/\r$//' /usr/local/bin/abyssan-entrypoint.sh \
 
 WORKDIR /app/apps/server
 
-# El entrypoint decide: node si el volumen es escribible; si no, root
-# (bind mounts Windows → .git/objects). safe.directory se aplica a --system.
+# El entrypoint ajusta permisos de ABYSSAN_HOME, configura safe.directory
+# y siempre baja privilegios al usuario node mediante su-exec.
 EXPOSE 3001
 
 ENTRYPOINT ["/usr/local/bin/abyssan-entrypoint.sh"]
