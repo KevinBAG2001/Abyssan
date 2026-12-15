@@ -1,68 +1,88 @@
 # Roadmap
 
-Fuente: `docs/PLAN-TRABAJO.md` (PRD v3) contrastada con el código en esta auditoría. **Puede cambiar.** No hay fechas de entrega ni porcentajes de avance verificables; las duraciones del plan son semanas-persona de trabajo enfocado, no un calendario.
+Contraste del plan de producto con el código actual de Abyssan. **Puede cambiar.** No hay fechas de entrega ni porcentajes de avance verificables; las duraciones del plan son semanas-persona de trabajo enfocado, no un calendario.
 
 ## Cómo leer el estado
 
 | Etiqueta | Significado aquí |
 |----------|------------------|
-| Disponible | Hay implementación comprobable |
-| Parcial | Plan o README lo dan por hecho; el código cubre solo una parte |
-| Planificado | En el plan, no localizado o checkbox abierto |
+| Disponible | Hay implementación comprobable en API y UI |
+| Parcial | El código cubre solo una parte del bloque; lo restante sigue pendiente |
+| Planificado | En el horizonte del plan, aún no implementado |
 | Fuera del horizonte cercano | Explícitamente fuera (IA, cloud, etc.) |
 
-## Daily Driver y power (Fases 0–3)
+## Resumen por fase (Fases 0–6)
 
-El plan las marca **cerradas**. En código sí existen clone/init, discard, conflictos 3-way, ramas, fetch, pull, grafo, stash, paleta, forjas OAuth, envelope `{ exito }`, token LAN.
+| Fase | Nombre | Estado |
+|------|--------|--------|
+| **Fase 0** | Higiene | Disponible |
+| **Fase 1** | Daily Driver | Disponible |
+| **Fase 2** | Power | Parcial |
+| **Fase 3** | Forjas | Disponible |
+| **Fase 4** | Identidad | En curso (4.0–4.3 disponibles; 4.4 parcial) |
+| **Fase 5** | Superficie | Planificado |
+| **Fase 6** | Plataforma | Parcial (`docker-compose.prod.yml` disponible; resto planificado) |
 
-**Parcial respecto al texto del plan/README:**
+## Fase 0 — Higiene (Disponible)
 
-- Stage por hunk/línea: no hay API.
-- Blame: no localizado.
-- Rebase visual interactivo: solo `pull --rebase`.
-- `date-fns` citado en el README: no está en `apps/web/package.json`.
-- Force-with-lease: no está en `SimpleGitAdapter.push`.
+Un solo `.env`, un único cliente HTTP (`HttpGitApi`), envelope `{ exito }`, suite de tests verdes, Docker Compose en lectura-escritura e identidad visual de **Abyssan**.
 
-## Identidad (Fase 4) — siguiente listo del plan
+## Fase 1 — Daily Driver (Disponible)
+
+Clone/init, discard con confirmación, resolución de conflictos 3-way, CRUD y renombrado de ramas, fetch/pull/push, tags, remotos, undo mínimo y grafo DAG virtualizado.
+
+## Fase 2 — Power (Parcial)
+
+Disponibles: paleta de comandos (`Ctrl+Shift+P`), gestión de stash y comparación de ramas.
+
+**Pendiente de esta fase:**
+
+- Stage por hunk y por línea (no hay API).
+- Blame (no implementado).
+- Rebase visual interactivo (solo existe `pull --rebase`).
+- Push con `--force-with-lease` (no está en `SimpleGitAdapter.push`).
+
+## Fase 3 — Forjas (Disponible)
+
+OAuth para GitHub y GitLab, almacenamiento cifrado de credenciales en disco, listado/creación de pull/merge requests, diff y checkout de ramas de solicitud, además de PAT para push HTTPS en Docker. Una forja caída no bloquea Git local. Profundizar en issues, boards o CI pixel-perfect queda fuera del recorte.
+
+## Fase 4 — Identidad (En curso)
 
 | Slice | Estado en código |
 |-------|------------------|
-| 4.0 Cola, realpath, rate limit, auditoría, confirmación contextual | Disponible |
-| 4.1 Preview HTTP (`PreviewResultado`) | Contrato común + merge en sandbox aislado + UI explicación/cambios/riesgos. reset/cherry-pick/revert reutilizan el shape. rebase/force-push **fuera del contrato** (400) |
-| 4.2 Journal persistente + timeline + snapshots | Disponible. El reset se recupera con ref temporal en el repo, no solo con el hash del journal |
+| 4.0 Cola (`OperationManager`), `realpath`, rate limit, auditoría, confirmación contextual | Disponible |
+| 4.1 Preview HTTP (`PreviewResultado`) | Disponible — contrato común + merge en sandbox aislado + UI explicación/cambios/riesgos; reset/cherry-pick/revert reutilizan el shape; rebase/force-push **fuera del contrato** (400) |
+| 4.2 Journal persistente + timeline + snapshots | Disponible — el reset se recupera con `refs/abyssan/recovery/<id>` en el repo |
 | 4.3 Explain Mode | Disponible (plantillas estáticas, modo aprendizaje) |
-| 4.4 Grafo highlight / merge-base / camino | Disponible; HEAD = ref HEAD (`%D`), no la primera fila de `--all` |
-| 4.U UI/UX | Confirmación contextual + preview; merge ya no usa `window.confirm` |
+| 4.4 Grafo `merge-base`, HEAD real (`%D`) y highlight de camino | Parcial — HEAD real, `merge-base` y semántica cableados; highlight visual completo de camino en curso |
+| 4.U UI/UX | Disponible — confirmación contextual + preview, paleta oscura oficial y modal de error de conexión |
 
-## Superficie (Fase 5)
+## Fase 5 — Superficie (Planificado)
 
 | Ítem | Estado |
 |------|--------|
 | Worktrees bajo `PROJECTS_ROOT` | Planificado |
+| Multi-tab de repositorios | Planificado |
 | PR/MR como contexto de rama (badge en la rama actual) | Planificado (hoy hay modal de forjas, no contexto embebido en el grafo) |
 
-## Plataforma (Fase 6)
+## Fase 6 — Plataforma (Parcial / Después)
 
 | Ítem | Estado |
 |------|--------|
-| `docker-compose.prod.yml` | Disponible (ciclo 2; sin usuarios/roles) |
+| `docker-compose.prod.yml` | Disponible (sin usuarios/roles) |
 | Usuarios/roles (Admin, Developer, Read-only) | Planificado, solo si hay LAN compartida real |
 | Tauri | Opcional / planificado |
-| Plugins sandbox | Último de Fase 6 |
-
-## Forjas (GitHub / GitLab)
-
-OAuth, listar/crear solicitudes, diff, checkout: **disponible** si hay `CLIENT_ID`/`SECRET`. Forja caída no bloquea Git local. Profundizar issues/boards/CI pixel-perfect: **fuera** del recorte de Fase 5.2.
+| Plugins sandbox | Último tramo de Fase 6 |
 
 ## Fuera del norte cercano
 
-IA / LLM, LFS, submódulos, GPG, GitKraken Cloud/Boards/Insights/Teams, hosting de repositorios. El plan (D26) no abre una fase de IA.
+IA / LLM, LFS, submódulos, GPG, GitKraken Cloud/Boards/Insights/Teams, hosting de repositorios.
 
 ## Documento vivo
 
-Cuando un slice se mergea, actualiza esta página y `docs/PLAN-TRABAJO.md`. Si discrepan, gana lo que hace el código.
+Cuando un slice se mergea, actualiza esta página y la tabla de Roadmap en el `README.md`. Si discrepan, gana lo que hace el código.
 
 ## Siguiente
 
 - [Home](./Home.md)
-- [Plan de trabajo detallado](../PLAN-TRABAJO.md)
+- [README principal](../../README.md)

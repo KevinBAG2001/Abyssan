@@ -78,7 +78,7 @@ Modal de confirmación con preview no mutante de merge sobre el mismo repo demo:
 
 ## Capacidades
 
-Superficie **verificada en el código** (no inventario de intenciones). Fases 0–3 cerradas, Fase 4 Identidad en curso. Cada fila declara su estado: **Hecho** (presente en API y UI), **Parcial** (parte del flujo cableado, parte pendiente) o **Pendiente** (no está).
+Superficie **verificada en el código** (no inventario de intenciones). Fases 0, 1 y 3 cerradas; Fase 2 parcial; Fase 4 Identidad en curso. Cada fila declara su estado: **Hecho** (presente en API y UI), **Parcial** (parte del flujo cableado, parte pendiente) o **Pendiente** (no está).
 
 
 | Dominio | Capacidad | Estado |
@@ -88,9 +88,9 @@ Superficie **verificada en el código** (no inventario de intenciones). Fases 0�
 | Repositorios bajo `PROJECTS_ROOT` | Multi-tab de repos | Pendiente (Fase 5) |
 | Grafo DAG | Virtualizado, lanes, búsqueda por texto, HEAD con ahead/behind | Hecho |
 | Grafo DAG | `merge-base`, comparar A…B (`BranchCompareModal`) | Hecho |
-| Grafo DAG | Highlight de camino en modo aprendizaje (semántica cableada) | Parcial |
+| Grafo DAG | Highlight de camino en modo aprendizaje (semántica cableada) | Parcial (Fase 4.4) |
 | Stage / commit | Archivo completo, `stage-all`, amend con detección de commit publicado | Hecho |
-| Stage / commit | Stage por hunk y por línea | Pendiente (Fase 4.x) |
+| Stage / commit | Stage por hunk y por línea | Pendiente (Fase 2) |
 | Diff | Shiki + unified / split, copiar diff, comparación por commit o rango | Hecho |
 | Diff | «Ver cambios» desde el preview | Pendiente |
 | Ramas y tags | CRUD, rename, fetch, pull (merge/rebase), delete seguro, tag en commit | Hecho |
@@ -137,7 +137,7 @@ Monorepo **pnpm workspaces**. Sin base de datos en v1: estado en memoria, `local
 
 | Capa                | Tecnología                       | Notas                                                        |
 | ------------------- | -------------------------------- | ------------------------------------------------------------ |
-| Presentación        | React 19, Vite 6, Tailwind CSS 4 | Tema oscuro `#0f111a` / paneles `#181c2d` / acento `#10b981` |
+| Presentación        | React 19, Vite 6, Tailwind CSS 4 | Paleta oscura `#0B0B10` / superficies `#111119`–`#161621` / rojo `#E23636` y azul `#2B59C3` |
 | Aplicación (web)    | Hooks + `HttpGitApi`             | Un solo camino HTTP hacia el backend                         |
 | Dominio (server)    | Entidades Git + casos de uso     | DDD ligero: sin Nest, sin GraphQL, sin DB                    |
 | Infraestructura Git | `simple-git`                     | **Prohibido** `child_process.exec` genérico                  |
@@ -476,28 +476,27 @@ No copies `.env` al repositorio. No registres diffs completos en logs de producc
 
 ## Roadmap
 
-Estimaciones en **semanas-persona** de trabajo enfocado, no en calendario. Fases 0–3 **cerradas**.
+Estimaciones en **semanas-persona** de trabajo enfocado, no en calendario. Fases **0, 1 y 3** cerradas; **Fase 2** parcial; **Fase 4** en curso.
 
 ```text
-  0–3 hechas                    Fase 4 Identidad         Fase 5            Fase 6
+  Fases 0–3                     Fase 4 Identidad         Fase 5            Fase 6
   higiene · Daily Driver  ──►  preview · undo serio  ──► worktrees    ──► distro
-  power · forjas                 explain · grafo           PR contexto      auth / Tauri
+  power (parcial) · forjas       explain · grafo           PR contexto      auth / Tauri
                                       ▲
                                       │
                                 SIGUIENTE LISTO
                      (entender antes de ejecutar; no más botones)
 ```
 
-
-| Fase               | Entregable                                                              | Estado |
-| ------------------ | ----------------------------------------------------------------------- | ------ |
-| **0 Higiene**      | Un env, un cliente HTTP, tests verdes, Docker RW, identidad **Abyssan** | Hecha |
-| **1 Daily Driver** | Clone/init, discard, 3-way, ramas, fetch, undo mínimo, grafo virtualizado | Hecha |
-| **2 Power**        | Stage por hunk/línea, command palette, tabs, blame, rebase visual       | Parcial — hunk/línea, blame, tabs y rebase visual siguen pendientes |
-| **3 Forjas**       | OAuth GitHub/GitLab y cola de pull/merge requests                       | Hecha |
-| **4 Identidad**    | Preview, journal de undo, Explain Mode, grafo que enseña, seguridad     | **Ahora** — preview, journal, explain y seguridad en código; highlight de grafo parcial |
-| **5 Superficie**   | Worktrees bajo `PROJECTS_ROOT`; PR/MR como contexto de rama             | Después |
-| **6 Plataforma**   | Compose prod; usuarios/roles si LAN real; Tauri opcional; plugins       | Después |
+| Fase                      | Entregable                                                                          | Estado |
+| ------------------------- | ----------------------------------------------------------------------------------- | ------ |
+| **Fase 0 — Higiene**      | Un env, un cliente HTTP, tests verdes, Docker RW, identidad **Abyssan**             | Hecha |
+| **Fase 1 — Daily Driver** | Clone/init, discard, 3-way, ramas, fetch/pull/push, undo mínimo, grafo virtualizado | Hecha |
+| **Fase 2 — Power**        | Command palette y stash listos; stage por hunk/línea, blame y rebase visual pendientes | Parcial |
+| **Fase 3 — Forjas**       | OAuth GitHub/GitLab y listado/creación/checkout de pull/merge requests              | Hecha |
+| **Fase 4 — Identidad**    | Preview, journal de undo, Explain Mode, grafo que enseña, seguridad                 | **En curso** — 4.0–4.3 disponibles; 4.4 highlight de grafo parcial |
+| **Fase 5 — Superficie**   | Worktrees bajo `PROJECTS_ROOT`, multi-tab de repos y PR/MR como contexto de rama    | Planificado |
+| **Fase 6 — Plataforma**   | Compose prod (disponible); usuarios/roles en LAN real; Tauri opcional; plugins sandbox | Parcial / Después |
 
 
 Fuera de este horizonte: IA, LFS, submódulos, GPG, GitKraken Cloud. Plugins solo en Fase 6 con sandbox.
